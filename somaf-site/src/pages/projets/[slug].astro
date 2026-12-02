@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { PROJETS, CATEGORIES, type Projet } from '../../data/projets';
+
+export function getStaticPaths() {
+  return PROJETS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Projet };
+const gal = [p.image, ...(p.galerie ?? [])];
+const similar = PROJETS.filter((x) => x.categorie === p.categorie && x.slug !== p.slug).slice(0, 3);
+const i = PROJETS.findIndex((x) => x.slug === p.slug);
+const prev = PROJETS[(i - 1 + PROJETS.length) % PROJETS.length];
+const next = PROJETS[(i + 1) % PROJETS.length];
+const galLayout = ['grid-column:span 7;grid-row:span 7', 'grid-column:span 5;grid-row:span 4', 'grid-column:span 5;grid-row:span 5', 'grid-column:span 4;grid-row:span 5', 'grid-column:span 3;grid-row:span 4', 'grid-column:span 5;grid-row:span 4', 'grid-column:span 3;grid-row:span 5', 'grid-column:span 4;grid-row:span 4', 'grid-column:span 5;grid-row:span 5'];
+---
+<Base title={p.titre} description={p.resume}>
+  <section class="ph on-dark">
+    <div class="ph-img slant-b2"><img src={p.image} alt={p.titre} data-speed="0.1" /></div>
+    <div class="wrap ph-in">
+      <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span><a href={p.statut === 'en-cours' ? '/references/chantiers-en-cours/' : '/references/'}>{p.statut === 'en-cours' ? 'Chantiers en cours' : 'Nos références'}</a></span><span aria-current="page">{p.titre}</span></nav>
+      <span class:list={['st', { live: p.statut === 'en-cours' }]} data-reveal="left">{p.statut === 'en-cours' ? 'Chantier en cours' : 'Ouvrage livré'} · {CATEGORIES[p.categorie]}</span>
+      <h1 class="h1" data-reveal="up" data-norot>{p.titre}</h1>
+    </div>
+  </section>
+
+  <section class="facts-wrap">
+    <div class="wrap">
+      <dl class="facts cut-br cut-lg" data-reveal="curtain">
+        <div><dt>Lieu</dt><dd>{p.lieu}</dd></div>
+        <div><dt>Région</dt><dd>{p.region}</dd></div>
+        {p.client && <div><dt>Maître d’ouvrage</dt><dd>{p.client}</dd></div>}
+        {p.annee && <div><dt>Période</dt><dd>{p.annee}</dd></div>}
+        {p.chiffres?.map((c) => <div><dt>{c.k}</dt><dd class="big">{c.v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:clamp(3rem,6vw,5rem)">
+    <div class="wrap pd">
+      <div>
+        <span class="kicker" data-reveal="left">Le projet</span>
+        <p class="pd-lead display" data-reveal="up" data-norot>{p.resume}</p>
+        {p.aConfirmer && <p class="todo">Informations à compléter avec le client (date, maître d’ouvrage, chiffres).</p>}
+      </div>
+      <div>
+        <h2 class="h3" data-reveal="up">Description des travaux</h2>
+        <ul class="trav">{p.travaux.map((t, k) => <li style={`--k:${k}`} data-reveal="right">{t}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="wrap">
+      <span class="kicker">Galerie</span>
+      <div class="mason gal" style="margin-top:1.6rem">
+        {gal.slice(0, 9).map((g, k) => (
+          <button class:list={['gi', ['cut-br', '', 'cut-tl', '', 'cut-tr', 'cut-bl', '', 'cut-br', ''][k]]} style={gal.length === 1 ? 'grid-column:1/13;grid-row:1/10' : gal.length === 2 ? ['grid-column:1/8;grid-row:1/8','grid-column:8/13;grid-row:2/9'][k] : galLayout[k]} data-src={g} data-reveal={k % 2 ? 'up' : 'curtain'} aria-label="Agrandir la photo">
+            <img src={g} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
+      {gal.length > 9 && (
+        <>
+          <span class="kicker" style="margin-top:3rem;display:block">Toutes les photos du chantier · {gal.length}</span>
+          <div class="thumbs">
+            {gal.slice(9).map((g) => <button class="gi" data-src={g} aria-label="Agrandir la photo"><img src={g} alt="" loading="lazy" /></button>)}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+
+  {similar.length > 0 && (
+    <section class="section bg-paper slant-t">
+      <div class="wrap">
+        <div class="sec-head"><div><span class="kicker">Dans la même catégorie</span><h2 class="h2">{CATEGORIES[p.categorie]}</h2></div></div>
+        <div class="sim">{similar.map((s, k) => <ProjectCard p={s} class={['cut-tr', 'cut-bl', 'cut-br'][k]} style={`min-height:360px;margin-top:${[0, 36, 12][k]}px`} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <nav class="pn" aria-label="Projets voisins">
+    <a href={`/projets/${prev.slug}/`}><small>← Précédent</small><span>{prev.titre}</span></a>
+    <a href={`/projets/${next.slug}/`} class="nx"><small>Suivant →</small><span>{next.titre}</span></a>
+  </nav>
+
+  <dialog class="lb" id="lb"><img alt="" /><button class="lb-x" aria-label="Fermer">×</button></dialog>
+</Base>
+
+<style>
+  .ph { position: relative; min-height: clamp(460px, 72vh, 720px); display: flex; align-items: flex-end; padding-bottom: clamp(6rem, 11vw, 9rem); color: #fff; }
+  .ph-img { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
+  .ph-img img { width: 100%; height: 120%; margin-top: -10%; object-fit: cover; }
+  .ph-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(15deg, rgba(10,26,16,.95) 15%, rgba(10,26,16,.25) 70%); }
+  .ph-in { position: relative; z-index: 2; }
+  .ph h1 { font-size: clamp(2.6rem, 6vw, 5.6rem); max-width: 20ch; margin-top: 1rem; }
+  .crumbs { margin-bottom: 1.6rem; }
+  .st { display: inline-block; font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .88rem; background: var(--green); padding: .35rem .85rem; clip-path: polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%); }
+  .st.live { background: var(--orange); }
+  .facts-wrap { position: relative; z-index: 3; margin-top: -4.5rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0; background: #fff; box-shadow: 0 30px 60px -24px rgba(10,26,16,.3); margin-left: clamp(0px, 6vw, 90px); }
+  .facts > div { flex: 1 1 180px; padding: 1.5rem 1.6rem; border-right: 1px solid var(--line); }
+  .facts dt { font-family: var(--font-d); font-weight: 700; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .facts dd { font-weight: 600; margin-top: .3rem; }
+  .facts dd.big { font-family: var(--font-d); font-size: 1.8rem; font-weight: 800; color: var(--green); line-height: 1.1; }
+  .pd { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
+  .pd-lead { font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.15; margin-top: 1.2rem; text-transform: none; font-weight: 600; }
+  .todo { margin-top: 1.4rem; background: #FFF3E8; border-left: 4px solid var(--orange); padding: .7rem 1rem; font-size: .92rem; }
+  .trav { list-style: none; margin-top: 1.4rem; }
+  .trav li { padding: .9rem 0 .9rem 2rem; border-bottom: 1px solid var(--line); position: relative; font-weight: 500; margin-left: calc(var(--k) * 6px); }
+  .trav li::before { content: ""; position: absolute; left: 0; top: 1.25rem; width: 12px; height: 12px; background: var(--orange); transform: rotate(45deg); }
+  .gal { grid-auto-rows: 54px; grid-auto-flow: dense; }
+  .gi { border: 0; padding: 0; background: var(--paper-2); cursor: zoom-in; }
+  .gi img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out); }
+  .gi:hover img { transform: scale(1.05); }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; margin-top: 1.2rem; }
+  .thumbs .gi { aspect-ratio: 4/3; overflow: hidden; }
+  @media (max-width: 560px) { .thumbs { grid-template-columns: repeat(3, 1fr); } }
+  .sim { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; background: var(--night); color: #fff; }
+  .pn a { padding: 2.6rem clamp(1.5rem, 5vw, 5rem); display: grid; gap: .3rem; transition: background .3s; }
+  .pn a:hover { background: var(--green-900); }
+  .pn .nx { text-align: right; border-left: 1px solid rgba(255,255,255,.1); }
+  .pn small { font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); }
+  .pn span { font-family: var(--font-d); font-weight: 700; font-size: clamp(1.2rem, 2vw, 1.7rem); text-transform: uppercase; }
+  .lb { border: 0; padding: 0; background: transparent; max-width: 92vw; max-height: 90vh; margin: auto; }
+  .lb::backdrop { background: rgba(10,26,16,.92); }
+  .lb img { max-width: 92vw; max-height: 86vh; object-fit: contain; }
+  .lb-x { position: fixed; top: 20px; right: 24px; width: 48px; height: 48px; background: var(--orange); color: #fff; border: 0; font-size: 1.8rem; }
+  @media (max-width: 960px) { .pd { grid-template-columns: 1fr; } .sim { grid-template-columns: 1fr; } .sim > * { margin-top: 0 !important; } .gal > *:nth-child(n) { grid-column: span 6 !important; grid-row: span 4 !important; } .facts { margin-left: 0; } }
+  @media (max-width: 560px) { .pn { grid-template-columns: 1fr; } .pn .nx { text-align: left; border-left: 0; border-top: 1px solid rgba(255,255,255,.1); } }
+</style>
+
+<script>
+  const lb = document.getElementById('lb') as HTMLDialogElement;
+  document.querySelectorAll<HTMLButtonElement>('.gi').forEach((b) => b.addEventListener('click', () => { lb.querySelector('img')!.src = b.dataset.src!; lb.showModal(); }));
+  lb.addEventListener('click', () => lb.close());
+</script>

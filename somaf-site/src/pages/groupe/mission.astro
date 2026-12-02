@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SubNav from '../../components/SubNav.astro';
+import { NAV, CONTENT } from '../../data/site';
+import { u } from '../../data/images';
+const piliers = [
+  { n: '01', t: 'Référence au Cameroun', d: 'Être l’entreprise de référence du BTP sur l’ensemble du territoire national.' },
+  { n: '02', t: 'Rayonnement CEMAC', d: 'Porter notre savoir-faire dans la sous-région d’Afrique centrale.' },
+  { n: '03', t: 'Qualité innovante', d: 'Des ouvrages, services et produits durables, gages de notre pérennité.' },
+];
+---
+<Base title="Mission">
+  <PageHero title="Notre mission" kicker="Le Groupe" image={u('interchange', 2200)} crumbs={[{ label: 'Le Groupe', href: '/groupe/' }, { label: 'Mission' }]} />
+  <SubNav items={NAV[0].children!} />
+  <section class="section">
+    <div class="wrap">
+      <p class="mission display" data-reveal="up" data-norot>{CONTENT.mission}</p>
+      <div class="piliers">
+        {piliers.map((p, i) => (
+          <div class:list={['pil', i === 1 ? 'pil-dark on-dark cut-br' : 'cut-tr']} style={`margin-top:${[0, 60, 24][i]}px`} data-reveal="up">
+            <span class="pn">{p.n}</span><h2 class="h3">{p.t}</h2><p>{p.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .mission { font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.08; max-width: 26ch; color: var(--ink); }
+  .mission::first-line { color: var(--green); }
+  .piliers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; margin-top: clamp(3rem, 6vw, 5rem); align-items: start; }
+  .pil { background: var(--paper); padding: 2.4rem 2rem 2.6rem; }
+  .pil-dark { background: var(--green); color: #fff; }
+  .pn { font-family: var(--font-d); font-weight: 800; font-size: 3.4rem; color: var(--orange); line-height: 1; }
+  .pil h2 { margin: 1rem 0 .7rem; }
+  .pil p { color: var(--muted); } .pil-dark p { color: rgba(255,255,255,.8); }
+  @media (max-width: 860px) { .piliers { grid-template-columns: 1fr; } .pil { margin-top: 0 !important; } }
+</style>

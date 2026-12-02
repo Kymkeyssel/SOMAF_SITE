@@ -1,0 +1,107 @@
+---
+import { SITE, NAV } from '../data/site';
+import { LOGO, u } from '../data/images';
+const year = 2026;
+const { noCta = false } = Astro.props as { noCta?: boolean };
+---
+{!noCta && (<section class="pre-cta on-dark">
+  <img src={u('craneDusk', 2000)} alt="" class="pre-bg" data-speed="-0.06" loading="lazy" />
+  <div class="wrap pre-in">
+    <div data-reveal="left">
+      <span class="kicker">Votre projet</span>
+      <h2 class="h2">Un ouvrage à bâtir ?<br/>Parlons-en.</h2>
+    </div>
+    <div class="pre-actions" data-reveal="right">
+      <a href="/contact/" class="btn btn-orange">Demander un devis <span class="ar">→</span></a>
+      <a href={SITE.phoneHref} class="btn btn-ghost">{SITE.phone}</a>
+    </div>
+  </div>
+</section>)}
+
+<footer class="ftr on-dark">
+  <div class="wrap">
+    <div class="ftr-top">
+      <div class="ftr-brand">
+        <span class="ftr-logo cut-br"><img src={LOGO} alt="Groupe SOMAF" loading="lazy" /></span>
+        <div class="ftr-info">
+          <p>{SITE.baseline}, import-export et équipement.<br/>{SITE.slogan}</p>
+          <address>
+            <span>{SITE.address}<br/>{SITE.bp}</span>
+            <span>Tél. <a href={SITE.phoneHref}>{SITE.phone}</a> · Fax {SITE.fax}</span>
+            <span><a href={`mailto:${SITE.email}`} set:html={SITE.email.replace('@', '<wbr>@')} /></span>
+          </address>
+        </div>
+      </div>
+      {NAV.filter(n => n.children).map((col) => (
+        <div class="ftr-col">
+          <h3>{col.label}</h3>
+          <ul>{col.children!.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="ftr-mid">
+      <form class="nl" onsubmit="event.preventDefault();this.querySelector('button').textContent='Inscrit ✓'">
+        <label for="nl-mail">Infolettre du Groupe</label>
+        <div><input id="nl-mail" type="email" placeholder="votre@email.cm" required /><button class="btn btn-orange">S’inscrire</button></div>
+      </form>
+      <div class="soc">
+        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.7 4.8 6.1V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8V6c0-.9.6-1 1-1h3V1h-4c-3.3 0-4 2.4-4 4v3H7v4h3v11h4V12h3.5l.5-4z"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></a>
+      </div>
+    </div>
+
+    <div class="ftr-bot">
+      <span>© {year} Groupe SOMAF · Tous droits réservés</span>
+      <span><a href="/mentions-legales/">Mentions légales</a><a href="/plan-du-site/">Plan du site</a><a href="/contact/">Contact</a></span>
+    </div>
+  </div>
+  <div class="ftr-word" aria-hidden="true">SOMAF</div>
+</footer>
+
+<a class="wa" href={SITE.whatsapp} aria-label="Écrire sur WhatsApp"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.5-.5.3-.5v-.5l-1-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.3 3.3 0 0 0-1 2.5 5.8 5.8 0 0 0 1.2 3.1 13.3 13.3 0 0 0 5.1 4.5c1.9.8 2.6.9 3.5.7a3 3 0 0 0 2-1.4 2.4 2.4 0 0 0 .2-1.4c-.1-.2-.3-.3-.6-.4zM12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.9 9.9 0 1 1 12 21.8zM20.5 3.5A11.9 11.9 0 0 0 1.8 17.9L.1 24l6.3-1.7a11.9 11.9 0 0 0 5.7 1.5A11.9 11.9 0 0 0 20.5 3.5z"/></svg></a>
+
+<style>
+  .pre-cta { position: relative; overflow: hidden; background: var(--green-900); color: #fff; padding: clamp(5rem, 9vw, 8rem) 0; clip-path: polygon(0 9%, 47% 0, 100% 12%, 100% 100%, 0 100%); margin-top: -1px; }
+  .pre-bg { position: absolute; inset: -12% 0; width: 100%; height: 124%; object-fit: cover; opacity: .28; }
+  .pre-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(10,58,28,.96) 30%, rgba(10,58,28,.4)); }
+  .pre-in { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; }
+  .pre-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+
+  .ftr { position: relative; overflow: hidden; background: var(--night); color: rgba(255,255,255,.66); padding: 5rem 0 2rem; font-size: .95rem; }
+  .ftr-top { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 2.5rem; position: relative; z-index: 1; }
+  .ftr-logo { display: inline-block; background: #fff; padding: .8rem 1.2rem; margin-bottom: 1.4rem; }
+  .ftr-logo img { height: 52px; width: auto; }
+  .ftr address { font-style: normal; margin-top: 1rem; line-height: 1.8; }
+  .ftr a:hover { color: #fff; }
+  .ftr-col h3 { font-size: 1.05rem; color: #fff; letter-spacing: .08em; margin-bottom: 1.1rem; }
+  .ftr-col ul { list-style: none; display: grid; gap: .5rem; }
+  .ftr-mid { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid rgba(255,255,255,.1); flex-wrap: wrap; position: relative; z-index: 1; }
+  .nl label { display: block; font-family: var(--font-d); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: #fff; margin-bottom: .7rem; }
+  .nl div { display: flex; }
+  .nl input { width: min(320px, 60vw); background: rgba(255,255,255,.06); border: 0; border-bottom: 2px solid rgba(255,255,255,.25); color: #fff; padding: .9rem 1rem; font: inherit; }
+  .nl input:focus { outline: none; border-color: var(--orange); }
+  .soc { display: flex; gap: .5rem; }
+  .soc a { width: 44px; height: 44px; display: grid; place-items: center; background: rgba(255,255,255,.06); clip-path: polygon(0 0,100% 0,100% 70%,70% 100%,0 100%); transition: background .2s; }
+  .soc a:hover { background: var(--green); }
+  .soc svg { width: 18px; height: 18px; fill: #fff; }
+  .ftr-bot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; font-size: .84rem; flex-wrap: wrap; position: relative; z-index: 1; }
+  .ftr-bot span:last-child { display: flex; gap: 1.4rem; }
+  .ftr-word { position: absolute; right: -2vw; bottom: -4.2vw; font-family: var(--font-d); font-weight: 800; font-size: 24vw; line-height: 1; color: rgba(255,255,255,.025); letter-spacing: -.02em; pointer-events: none; }
+
+  .wa { position: fixed; right: 22px; bottom: 22px; z-index: 70; width: 58px; height: 58px; display: grid; place-items: center; background: #25D366; clip-path: polygon(0 0,100% 0,100% 74%,74% 100%,0 100%); box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .25s var(--ease); }
+  .wa:hover { transform: translateY(-3px); }
+  .wa svg { width: 28px; height: 28px; fill: #fff; }
+
+  .ftr address span { display: block; }
+
+  @media (max-width: 1024px) {
+    .ftr-top { grid-template-columns: 1fr 1fr; } .ftr-brand { grid-column: 1 / -1; }
+    /* Coordonnées en grille 2 × 2 */
+    .ftr-info { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 1.4rem; line-height: 1.6; font-size: .9rem; }
+    .ftr-info address { display: contents; }
+    .ftr-info p, .ftr-info address span { margin: 0; line-height: 1.6; }
+  }
+  @media (max-width: 560px) { .ftr-top { gap: 2.2rem 1.4rem; } .ftr-col { font-size: .9rem; } .ftr-col a { overflow-wrap: break-word; } }
+</style>

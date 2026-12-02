@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SubNav from '../components/SubNav.astro';
+import { NAV } from '../data/site';
+import { PROJETS } from '../data/projets';
+import { S, u } from '../data/images';
+import { GAL_GALERIE } from '../data/galeries';
+// Photos réelles uniquement : galerie d’origine + couverture et 3 premières photos de chaque référence.
+const photos = [...new Set([...GAL_GALERIE, ...PROJETS.flatMap((p) => [p.image, ...(p.galerie ?? []).slice(0, 3)]), S.base, S.centrale, S.visiteMinfof2, S.visiteMinfof3].filter((x) => x.startsWith('/somaf/')))];
+const rows = [7, 5, 6, 4, 6, 5, 7, 4, 5];
+const cols = [5, 4, 3, 4, 3, 5, 4, 3, 5, 3];
+---
+<Base title="Galerie d’images">
+  <PageHero title="Galerie d’images" kicker="SOMAF en plus" image={u('slabAerial', 2200)} crumbs={[{ label: 'Galerie' }]} />
+  <SubNav items={NAV[4].children!} />
+  <section class="section">
+    <div class="wrap">
+      <div class="mason g" id="g">
+        {photos.map((p, i) => (
+          <button class:list={['gi', ['cut-tr', '', 'cut-bl', '', '', 'cut-br'][i % 6]]} style={`grid-column:span ${cols[i % cols.length]};grid-row:span ${rows[i % rows.length]}`} data-src={p} data-reveal={i % 3 === 0 ? 'curtain' : 'up'} aria-label="Agrandir"><img src={p} alt="" loading="lazy" /></button>
+        ))}
+      </div>
+    </div>
+  </section>
+  <dialog class="lb" id="lb"><img alt="" /><button class="lb-x" aria-label="Fermer">×</button></dialog>
+</Base>
+<style>
+  .g { grid-auto-rows: 40px; grid-auto-flow: dense; }
+  .gi { border: 0; padding: 0; background: var(--paper-2); cursor: zoom-in; }
+  .gi img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out); }
+  .gi:hover img { transform: scale(1.06); }
+  .lb { border: 0; padding: 0; background: transparent; margin: auto; } .lb::backdrop { background: rgba(10,26,16,.92); }
+  .lb img { max-width: 92vw; max-height: 86vh; object-fit: contain; }
+  .lb-x { position: fixed; top: 20px; right: 24px; width: 48px; height: 48px; background: var(--orange); color: #fff; border: 0; font-size: 1.8rem; }
+  @media (max-width: 900px) { .g > * { grid-column: span 6 !important; } }
+</style>
+<script>
+  const lb = document.getElementById('lb') as HTMLDialogElement;
+  document.querySelectorAll<HTMLButtonElement>('.gi').forEach((b) => b.addEventListener('click', () => { lb.querySelector('img')!.src = b.dataset.src!; lb.showModal(); }));
+  lb.addEventListener('click', () => lb.close());
+</script>

@@ -1,0 +1,405 @@
+---
+import Base from '../layouts/Base.astro';
+import Terrain from '../components/Terrain.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CameroonMap from '../components/CameroonMap.astro';
+import { S, u } from '../data/images';
+import { STATS, CONTENT, SITE } from '../data/site';
+import { METIERS } from '../data/metiers';
+import { PROJETS, enCours, projet } from '../data/projets';
+import { ACTUS, PARTENAIRES } from '../data/actualites';
+
+const slides = [
+  { img: S.artBuilding, k: 'Bâtiment administratif', t: 'Siège de l’ART', l: 'Yaoundé', href: '/projets/siege-art/' },
+  { img: S.nomayos, k: 'Routes', t: 'Route de Nomayos', l: 'Accès à la cimenterie · Méfou-et-Akono', href: '/projets/route-nomayos/' },
+  { img: S.parlNight, k: 'Hôtellerie', t: 'Parliamentarian Flats Hotel', l: 'Buea · CAN 2016', href: '/projets/parliamentarian-flats-hotel/' },
+];
+const featured = projet('comifac');
+const others = enCours.filter((p) => p.slug !== featured.slug);
+const refs = ['siege-art', 'iuc-akwa-douala', 'route-nomayos', 'parliamentarian-flats-hotel', 'ens-maroua', 'universite-ngaoundere-egem', 'new-heaven-hotel'].map(projet);
+// Grille asymétrique : colonnes / lignes / décalage vertical — volontairement irréguliers
+const layout = [
+  'grid-column:1/6;grid-row:1/8',
+  'grid-column:6/9;grid-row:2/6',
+  'grid-column:9/13;grid-row:1/5',
+  'grid-column:6/9;grid-row:6/11',
+  'grid-column:9/13;grid-row:5/10',
+  'grid-column:1/4;grid-row:8/12',
+  'grid-column:4/6;grid-row:8/11',
+];
+const metierLayout = [
+  'grid-column:1/6;grid-row:1/7',
+  'grid-column:6/10;grid-row:1/5',
+  'grid-column:10/13;grid-row:1/6',
+  'grid-column:6/10;grid-row:5/9',
+  'grid-column:10/13;grid-row:6/10',
+  'grid-column:1/6;grid-row:7/11',
+  'grid-column:6/13;grid-row:10/13',
+];
+const news = ACTUS.slice(0, 3);
+---
+<Base title="Accueil">
+
+  <!-- ============ HÉROS ============ -->
+  <section class="hero on-dark" id="hero">
+    <div class="hero-media slant-b">
+      {slides.map((s, i) => (
+        <div class:list={['hs', { on: i === 0 }]} data-i={i}><img src={s.img} alt="" fetchpriority={i === 0 ? 'high' : 'auto'} /></div>
+      ))}
+    </div>
+    <svg class="hero-plan draw" viewBox="0 0 900 500" aria-hidden="true">
+      <polyline points="0,420 300,350 520,380 900,210" fill="none" stroke="#F8720F" stroke-width="2.5" />
+      <line x1="300" y1="350" x2="300" y2="470" stroke="rgba(255,255,255,.4)" stroke-dasharray="3 5" />
+      <line x1="520" y1="380" x2="520" y2="470" stroke="rgba(255,255,255,.4)" stroke-dasharray="3 5" />
+      <line x1="300" y1="462" x2="520" y2="462" stroke="rgba(255,255,255,.55)" />
+    </svg>
+    <div class="wrap hero-grid">
+      <div class="hero-panel panel-green cut-br cut-lg" data-reveal="curtain">
+        <span class="kicker">Groupe SOMAF · depuis 1995</span>
+        <h1 class="h1">Bâtir le Cameroun,<br/><span class="text-orange">du campus</span> à la Nationale&nbsp;1.</h1>
+        <p class="lead">Routes, génie civil, bâtiments clés en main, location d’engins et béton prêt à l’emploi. {SITE.slogan}</p>
+        <div class="hero-ctas">
+          <a href="/references/" class="btn btn-orange">Nos réalisations <span class="ar">→</span></a>
+          <a href="/contact/" class="btn btn-ghost">Parlons de votre projet</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-nav wrap">
+      {slides.map((s, i) => (
+        <a href={s.href} class:list={['hn', { on: i === 0 }]} data-i={i}>
+          <span class="hn-bar"><i></i></span>
+          <small>{s.k}</small><strong>{s.t}</strong><em>{s.l}</em>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- ============ LE GROUPE (blocs chevauchants) ============ -->
+  <section class="section intro">
+    <div class="wrap overlap">
+      <div class="ov-media">
+        <div class="img-trap intro-img" data-reveal="curtain"><img src={S.base} alt="Entrée de la base principale du Groupe SOMAF à Nkolfoulou" data-speed="-0.05" loading="lazy" /></div>
+        <span class="stripe" style="left:-4%;bottom:-18px"></span>
+      </div>
+      <div class="ov-panel panel cut-tr" data-reveal="up">
+        <span class="kicker">Le Groupe</span>
+        <h2 class="h2" style="margin:.9rem 0 1.2rem">L’une des grandes entreprises du génie civil au Cameroun</h2>
+        <p class="muted">{CONTENT.quiSommesNous[0]}</p>
+        <p class="muted" style="margin-top:1rem">Conscients des enjeux de l’heure, nous œuvrons pour le développement durable et l’amélioration des infrastructures du pays.</p>
+        <div style="display:flex;gap:1.6rem;margin-top:2rem;flex-wrap:wrap">
+          <a href="/groupe/" class="link-arrow">Qui sommes-nous <span class="ar">→</span></a>
+          <a href="/groupe/mission/" class="link-arrow">Notre mission <span class="ar">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHIFFRES ============ -->
+  <section class="stats bg-night hatch on-dark">
+    <Terrain color="#fff" variant={3} top />
+    <div class="wrap stats-in">
+      {STATS.map((s, i) => (
+        <div class="st" style={`--off:${[0, 38, 12, 54][i]}px`} data-reveal="up">
+          <div class="stat-n"><span data-count={s.n}>0</span><sup>{s.suffix}</sup></div>
+          <p>{s.label}</p>
+        </div>
+      ))}
+    </div>
+    <Terrain color="#fff" variant={2} />
+  </section>
+
+  <!-- ============ MÉTIERS (grille asymétrique) ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="kicker" data-reveal="left">Métiers & Services</span><h2 class="h2" data-reveal="up">Un seul partenaire, de l’étude à la livraison</h2></div>
+        <p class="lead" data-reveal="right">Du micro-chantier au gros œuvre, nous assurons toutes les phases de vos projets avec nos équipes, nos engins et nos centrales.</p>
+      </div>
+      <div class="mason metiers-grid">
+        {METIERS.map((m, i) => (
+          <a href={`/metiers/${m.slug}/`} class:list={['mcard', i % 2 ? 'cut-tr' : 'cut-bl']} style={metierLayout[i]} data-reveal={i % 3 === 0 ? 'curtain' : i % 3 === 1 ? 'curtain-up' : 'curtain-r'}>
+            <img src={m.image} alt="" loading="lazy" />
+            <span class="mc-num">{m.num}</span>
+            <div class="mc-in"><h3>{m.titre}</h3><p>{m.court}</p></div>
+            <span class="mc-ar">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHANTIERS EN COURS ============ -->
+  <section class="section bg-night on-dark live slant-tb">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="kicker" data-reveal="left">Chantiers en cours</span><h2 class="h2" data-reveal="up">Nos chantiers du moment</h2></div>
+        <p class="lead" data-reveal="right">Sièges administratifs, université, lieu de culte : nos équipes sont à pied d’œuvre sur les chantiers en cours du Groupe.</p>
+      </div>
+      <div class="live-grid">
+        <a href={`/projets/${featured.slug}/`} class="live-feat" data-reveal="curtain">
+          <img src={featured.image} alt="" loading="lazy" data-speed="0.07" />
+          <div class="lf-in">
+            <span class="tag-live"><i></i>En cours · {featured.region}</span>
+            <h3 class="h2" style="font-size:clamp(2rem,3.6vw,3.2rem)">{featured.titre}</h3>
+            <p>{[featured.lieu, featured.client].filter(Boolean).join(' — ')}</p>
+          </div>
+        </a>
+        <div class="live-list">
+          {others.map((p, i) => (
+            <a href={`/projets/${p.slug}/`} class="li" style={`margin-left:${[0, 28, 8][i] ?? 0}px`} data-reveal="right">
+              <img src={p.image} alt="" loading="lazy" class="cut-tr" />
+              <div><small>{[p.client, p.annee].filter(Boolean).join(' · ')}</small><h4>{p.titre}</h4><p>{[p.chiffres?.[0]?.v, p.lieu].filter(Boolean).join(' — ')}</p></div>
+            </a>
+          ))}
+          <a href="/references/chantiers-en-cours/" class="btn btn-orange" style="align-self:flex-start;margin-top:.6rem" data-reveal="up">Tous les chantiers en cours <span class="ar">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CARTE ============ -->
+  <section class="section maps">
+    <div class="wrap maps-in">
+      <div>
+        <span class="kicker" data-reveal="left">Implantation</span>
+        <h2 class="h2" data-reveal="up" style="margin:1rem 0 1.4rem">Partout sur le triangle national</h2>
+        <p class="lead" data-reveal="up">{CONTENT.implantation}</p>
+        <ul class="legend" data-reveal="up">
+          <li><i class="lg-hq"></i>Direction générale — Nkolfoulou</li>
+          <li><i class="lg-live"></i>{enCours.length} chantiers en cours</li>
+          <li><i class="lg-ref"></i>{PROJETS.length - enCours.length} références livrées</li>
+          <li><i class="lg-road"></i>Corridor N1 Yaoundé – Kousseri</li>
+        </ul>
+        <a href="/groupe/implantation/" class="btn btn-dark" data-reveal="up">Voir l’implantation <span class="ar">→</span></a>
+      </div>
+      <div class="map-wrap" data-reveal="right"><CameroonMap /></div>
+    </div>
+  </section>
+
+  <!-- ============ RÉFÉRENCES (masonry décalée) ============ -->
+  <section class="section bg-paper slant-t refs">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="kicker" data-reveal="left">Nos références</span><h2 class="h2" data-reveal="up">Ils nous ont confié leurs ouvrages</h2></div>
+        <div data-reveal="right"><p class="lead">Ministères, universités, institutions internationales et groupes privés : plus de trente ouvrages livrés dans tout le pays.</p><a href="/references/" class="link-arrow" style="margin-top:1.2rem">Toutes les références <span class="ar">→</span></a></div>
+      </div>
+      <div class="mason">
+        {refs.map((p, i) => <ProjectCard p={p} style={layout[i]} reveal={['curtain', 'up', 'curtain-r', 'up', 'curtain-up', 'curtain', 'up'][i]} class={['cut-br', '', 'cut-tl', 'cut-tr', '', 'cut-bl', ''][i]} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARC MATÉRIEL ============ -->
+  <section class="section parc">
+    <div class="wrap overlap rev">
+      <div class="ov-media">
+        <div class="img-slant-l parc-img" data-reveal="curtain-r"><img src={u('loader', 1600)} alt="Engin de terrassement" loading="lazy" /></div>
+      </div>
+      <div class="ov-panel panel panel-night cut-br" data-reveal="up">
+        <span class="kicker">Parc matériel & location</span>
+        <h2 class="h2" style="margin:.9rem 0 1rem">Une centaine d’engins, prêts pour vos chantiers</h2>
+        <p style="color:rgba(255,255,255,.75)">Grues, bulldozers, pelles chargeuses, niveleuses, compacteurs, porte-chars et centrales à béton : nos engins sont aussi proposés à la location.</p>
+        <div style="display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap">
+          <a href="/metiers/parc-materiel/" class="btn btn-orange">Voir le parc <span class="ar">→</span></a>
+          <a href="/metiers/beton-pret-a-l-emploi/" class="btn btn-ghost" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">Béton prêt à l’emploi</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACTUALITÉS ============ -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="kicker" data-reveal="left">Actualités & évènementiels</span><h2 class="h2" data-reveal="up">La vie du Groupe</h2></div>
+        <a href="/actualites/" class="link-arrow" style="justify-self:end" data-reveal="right">Toutes les actualités <span class="ar">→</span></a>
+      </div>
+      <div class="news">
+        {news.map((n, i) => (
+          <a href={`/actualites/${n.slug}/`} class:list={['nw', `nw${i}`]} data-reveal="up">
+            <div class:list={['nw-img', i === 0 ? 'cut-br cut-lg' : 'cut-tr']}><img src={n.image} alt="" loading="lazy" /></div>
+            <div class="nw-tx">
+              <span class="nw-type">{n.type}{n.date && <> · {new Date(n.date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</>}</span>
+              <h3>{n.titre}</h3>
+              {i === 0 && <p class="muted">{n.resume}</p>}
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="honor on-dark cut-tr cut-lg" data-reveal="curtain">
+        <div class="medal" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="50,6 61,36 94,38 68,58 77,90 50,72 23,90 32,58 6,38 39,36" fill="#F8720F"/></svg></div>
+        <div>
+          <span class="kicker">Distinction</span>
+          <h3 class="h3" style="margin-top:.6rem">Officier de l’Ordre National de la Valeur</h3>
+          <p>Le fondateur et Administrateur Directeur Général, M. {SITE.directorTitle} {SITE.director}, a été élevé à titre exceptionnel par le Président de la République.</p>
+        </div>
+        <a href="/actualites/officier-ordre-de-la-valeur/" class="btn btn-ghost">Lire <span class="ar">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARTENAIRES ============ -->
+  <section class="partners section-sm">
+    <div class="wrap"><span class="kicker">Ils nous font confiance</span></div>
+    <div class="marq" aria-label="Partenaires">
+      <div class="marq-track">
+        {[...PARTENAIRES, ...PARTENAIRES].map((p) => <span title={p.n}>{p.s}</span>)}
+      </div>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  /* ----- Héros ----- */
+  .hero { position: relative; min-height: min(100vh, 920px); display: flex; flex-direction: column; justify-content: center; padding: 6rem 0 0; color: #fff; overflow: hidden; }
+  .hero-media { position: absolute; inset: 0; background: var(--night); }
+  .hs { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s var(--ease); }
+  .hs.on { opacity: 1; }
+  .hs img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.14) translateX(1.5%); transition: transform 10s linear; }
+  .hs.on img { transform: scale(1.02) translateX(0); }
+  .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(10,26,16,.75) 10%, rgba(10,26,16,.15) 60%, rgba(10,26,16,.35)); }
+  .hero-plan { position: absolute; right: -2%; bottom: 18%; width: min(62vw, 900px); z-index: 1; opacity: .9; }
+  .hero-grid { position: relative; z-index: 2; }
+  .hero-panel { background: rgba(0,110,29,.84); backdrop-filter: blur(3px); max-width: 760px; padding: clamp(2rem, 4vw, 3.6rem) clamp(1.8rem, 4vw, 3.6rem) clamp(2.2rem, 4vw, 3.8rem); margin-left: clamp(-2rem, -3vw, 0rem); transform: translateY(-3vh) rotate(-.6deg); }
+  .hero-panel h1 { margin: 1.1rem 0 1.4rem; font-size: clamp(2.8rem, 6vw, 5.8rem); }
+  .hero-panel .lead { color: rgba(255,255,255,.85); }
+  .hero-ctas { display: flex; gap: .8rem; margin-top: 2.2rem; flex-wrap: wrap; }
+  .hero-nav { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; margin-top: auto; padding-bottom: clamp(5rem, 9vw, 8rem); padding-top: 3rem; }
+  .hn { display: grid; color: rgba(255,255,255,.6); transition: color .3s; }
+  .hn:nth-child(2) { transform: translateY(14px); } .hn:nth-child(3) { transform: translateY(-6px); }
+  .hn.on, .hn:hover { color: #fff; }
+  .hn-bar { display: block; height: 3px; background: rgba(255,255,255,.2); margin-bottom: .9rem; transform: skewX(-30deg); overflow: hidden; }
+  .hn-bar i { display: block; height: 100%; width: 0; background: var(--orange); }
+  .hn.on .hn-bar i { animation: hnfill 7s linear forwards; }
+  @keyframes hnfill { to { width: 100%; } }
+  .hn small { font-family: var(--font-d); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; color: #FFB37A; }
+  .hn strong { font-family: var(--font-d); font-size: 1.35rem; text-transform: uppercase; line-height: 1.1; }
+  .hn em { font-style: normal; font-size: .9rem; opacity: .75; }
+
+  /* ----- Intro ----- */
+  .intro-img { aspect-ratio: 5/4; overflow: hidden; }
+  .intro-img img { width: 100%; height: 115%; object-fit: cover; }
+
+  /* ----- Stats ----- */
+  .stats { position: relative; padding: clamp(7rem, 11vw, 10rem) 0; }
+  .stats-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; z-index: 3; }
+  .st { padding: 1rem 2rem; position: relative; margin-top: var(--off); }
+  .st + .st::before { content: ""; position: absolute; left: 0; top: -10%; bottom: -10%; width: 2px; background: rgba(255,255,255,.14); transform: skewX(-14deg); }
+  .st p { margin-top: .9rem; color: rgba(255,255,255,.72); max-width: 24ch; }
+
+  /* ----- Métiers ----- */
+  .metiers-grid { grid-auto-rows: 64px; }
+  .mcard { position: relative; display: block; background: var(--night); color: #fff; isolation: isolate; }
+  .mcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.1s var(--ease-out); }
+  .mcard::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(15deg, rgba(10,26,16,.92) 10%, rgba(10,26,16,.2) 70%); transition: background .5s; }
+  .mcard:hover::after { background: linear-gradient(15deg, rgba(0,110,29,.94) 10%, rgba(0,110,29,.35) 75%); }
+  .mcard:hover img { transform: scale(1.07); }
+  .mc-num { position: absolute; top: 1.2rem; left: 1.4rem; font-family: var(--font-d); font-weight: 800; font-size: 1rem; color: var(--orange); letter-spacing: .1em; }
+  .mc-in { position: absolute; left: 1.4rem; right: 3.6rem; bottom: 1.3rem; }
+  .mc-in h3 { font-size: clamp(1.4rem, 2vw, 2rem); }
+  .mc-in p { color: rgba(255,255,255,.75); font-size: .95rem; margin-top: .3rem; }
+  .mc-ar { position: absolute; right: 1.3rem; bottom: 1.2rem; font-size: 1.4rem; transition: transform .4s var(--ease); }
+  .mcard:hover .mc-ar { transform: translate(4px, -4px) rotate(-45deg); }
+
+  /* ----- Chantiers en cours ----- */
+  .live { padding-block: clamp(7rem, 12vw, 11rem); }
+  .live-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(1.5rem, 3vw, 3rem); align-items: start; }
+  .live-feat { position: relative; display: block; min-height: 580px; overflow: hidden; clip-path: polygon(0 0, 100% 3%, 100% 100%, 0 96%); isolation: isolate; }
+  .live-feat img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; z-index: -2; }
+  .live-feat::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(10,26,16,.97) 20%, rgba(10,26,16,.15) 75%); }
+  .lf-in { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(1.6rem, 3vw, 2.6rem); }
+  .lf-in p { color: rgba(255,255,255,.75); margin: .8rem 0 1.2rem; }
+  .tag-live { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--font-d); font-weight: 700; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; background: var(--orange); padding: .3rem .8rem; margin-bottom: 1rem; clip-path: polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%); }
+  .tag-live i { width: 8px; height: 8px; background: #fff; animation: blink 1.3s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .pk { width: 100%; max-width: 560px; overflow: visible; }
+  .pk text { font-family: var(--font-d); font-weight: 700; font-size: 15px; letter-spacing: .1em; }
+  .live-list { display: flex; flex-direction: column; gap: 1.1rem; padding-top: 2.5rem; }
+  .li { display: grid; grid-template-columns: 130px 1fr; gap: 1.2rem; align-items: center; padding: 1rem; background: rgba(255,255,255,.04); border-left: 3px solid transparent; transition: background .3s, border-color .3s, transform .4s var(--ease); }
+  .li:hover { background: rgba(255,255,255,.08); border-color: var(--orange); transform: translateX(6px); }
+  .li img { width: 130px; height: 96px; object-fit: cover; }
+  .li small { font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFB37A; font-size: .78rem; }
+  .li h4 { font-size: 1.3rem; margin: .3rem 0; }
+  .li p { color: rgba(255,255,255,.65); font-size: .9rem; }
+
+  /* ----- Carte ----- */
+  .maps-in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .map-wrap { max-width: 520px; justify-self: center; width: 100%; transform: rotate(1.2deg); }
+  .legend { list-style: none; display: grid; gap: .7rem; margin: 2rem 0 2.2rem; }
+  .legend li { display: flex; align-items: center; gap: .8rem; font-weight: 500; }
+  .legend i { width: 12px; height: 12px; transform: rotate(45deg); flex: none; }
+  .lg-hq { background: var(--night); } .lg-live { background: var(--orange); } .lg-ref { background: var(--green); }
+  .lg-road { height: 4px !important; width: 22px !important; transform: none !important; background: var(--orange); }
+
+  /* ----- Références ----- */
+  .refs { padding-top: clamp(8rem, 12vw, 11rem); }
+  .refs .mason { grid-auto-rows: 60px; }
+
+  /* ----- Parc ----- */
+  .parc-img { aspect-ratio: 16/10; overflow: hidden; }
+  .parc-img img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ----- Actualités ----- */
+  .news { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto auto; gap: 1.6rem 2.4rem; }
+  .nw0 { grid-row: 1 / 3; }
+  .nw { display: grid; gap: 1rem; align-content: start; }
+  .nw1, .nw2 { grid-template-columns: 180px 1fr; align-items: center; }
+  .nw2 { margin-left: 2.4rem; }
+  .nw-img { overflow: hidden; aspect-ratio: 16/10; }
+  .nw1 .nw-img, .nw2 .nw-img { aspect-ratio: 4/3; }
+  .nw-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out); }
+  .nw:hover .nw-img img { transform: scale(1.06); }
+  .nw-type { font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .82rem; color: var(--orange); }
+  .nw h3 { font-size: clamp(1.3rem, 1.8vw, 1.8rem); margin: .4rem 0 .6rem; transition: color .2s; }
+  .nw:hover h3 { color: var(--green); }
+  .honor { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; margin-top: clamp(4rem, 7vw, 6rem); padding: clamp(2rem, 4vw, 3.4rem); background: var(--green-900); color: #fff; overflow: hidden; }
+  .honor p { color: rgba(255,255,255,.72); margin-top: .6rem; max-width: 64ch; }
+  .medal { width: 96px; height: 96px; display: grid; place-items: center; background: var(--night); clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); }
+  .medal svg { width: 54px; }
+
+  /* ----- Partenaires ----- */
+  .partners { border-top: 1px solid var(--line); overflow: hidden; }
+  .marq { margin-top: 2rem; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .marq-track { display: flex; width: max-content; animation: marq 50s linear infinite; }
+  .marq:hover .marq-track { animation-play-state: paused; }
+  .marq-track span { font-family: var(--font-d); font-weight: 800; font-size: clamp(1.6rem, 2.4vw, 2.2rem); color: #B3BAB4; padding: 0 2.6rem; white-space: nowrap; border-right: 2px solid var(--line); transition: color .2s; }
+  .marq-track span:nth-child(3n) { transform: translateY(6px); }
+  .marq-track span:hover { color: var(--green); }
+  @keyframes marq { to { transform: translateX(-50%); } }
+
+  @media (max-width: 1024px) {
+    .stats-in { grid-template-columns: 1fr 1fr; row-gap: 3rem; }
+    .st { margin-top: 0; } .st:nth-child(3)::before { display: none; }
+    .live-grid, .maps-in { grid-template-columns: 1fr; }
+    .hero-nav { grid-template-columns: 1fr; gap: 1rem; } .hn { transform: none !important; } .hn:not(.on) { display: none; }
+    .news { grid-template-columns: 1fr; } .nw0 { grid-row: auto; } .nw2 { margin-left: 0; }
+    .honor { grid-template-columns: 1fr; }
+    .metiers-grid > *:nth-child(n) { grid-column: span 6 !important; grid-row: span 4 !important; }
+    .refs .mason > *:nth-child(n) { grid-column: span 6 !important; grid-row: span 5 !important; }
+  }
+  @media (max-width: 640px) {
+    .hero-panel { transform: none; margin-left: 0; }
+    .hero-plan { display: none; }
+    .stats-in { grid-template-columns: 1fr; }
+    .st::before { display: none; }
+    .live-feat { min-height: 520px; }
+    .li { grid-template-columns: 90px 1fr; margin-left: 0 !important; } .li img { width: 90px; height: 72px; }
+    .nw1, .nw2 { grid-template-columns: 110px 1fr; }
+    .metiers-grid > *:nth-child(n), .refs .mason > *:nth-child(n) { grid-column: 1 / -1 !important; grid-row: span 3 !important; }
+  }
+</style>
+
+<script>
+  const hs = Array.from(document.querySelectorAll<HTMLElement>('.hs'));
+  const hn = Array.from(document.querySelectorAll<HTMLElement>('.hn'));
+  let cur = 0; let timer: number;
+  const go = (n: number) => {
+    hs[cur].classList.remove('on'); hn[cur].classList.remove('on');
+    cur = n; hs[cur].classList.add('on'); void hn[cur].offsetWidth; hn[cur].classList.add('on');
+    clearTimeout(timer); timer = window.setTimeout(() => go((cur + 1) % hs.length), 7000);
+  };
+  hn.forEach((h) => h.addEventListener('mouseenter', () => go(+h.dataset.i!)));
+  timer = window.setTimeout(() => go(1), 7000);
+</script>

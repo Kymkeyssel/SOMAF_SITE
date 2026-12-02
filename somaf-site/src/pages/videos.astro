@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SubNav from '../components/SubNav.astro';
+import { NAV } from '../data/site';
+import { VIDEOS } from '../data/actualites';
+import { u } from '../data/images';
+const [main, ...rest] = VIDEOS;
+---
+<Base title="Vidéos">
+  <PageHero title="Vidéos" kicker="Nos chantiers en images" image={u('craneSky', 2200)} crumbs={[{ label: 'Vidéos' }]} />
+  <SubNav items={NAV[4].children!} />
+  <section class="section">
+    <div class="wrap">
+      <div class="vmain cut-br cut-lg" data-reveal="curtain" data-video={main.src} role="button" tabindex="0" aria-label={`Lire la vidéo : ${main.t}`}><img src={main.img} alt="" /><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h2>{main.t}</h2></div>
+      <p class="note">{main.d}</p>
+      <div class="vgrid">{rest.map((v, i) => <div class:list={['vi', i % 2 ? 'cut-tr' : 'cut-bl']} style={`margin-top:${[0, 30, 12, 40][i]}px`} data-reveal="up" data-video={v.src} role="button" tabindex="0" aria-label={`Lire la vidéo : ${v.t}`}><img src={v.img} alt="" loading="lazy" /><span class="play sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><h3>{v.t}</h3></div>)}</div>
+    </div>
+  </section>
+  <dialog class="vd" id="vd"><video controls playsinline></video><button class="vd-x" aria-label="Fermer">×</button></dialog>
+</Base>
+<style>
+  .vmain { position: relative; aspect-ratio: 16/8; background: var(--night); cursor: pointer; }
+  .vmain img, .vi img { width: 100%; height: 100%; object-fit: cover; opacity: .75; }
+  .vmain h2 { position: absolute; left: 2rem; bottom: 1.6rem; color: #fff; font-size: clamp(1.5rem, 3vw, 2.6rem); max-width: 22ch; }
+  .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 92px; height: 92px; display: grid; place-items: center; background: var(--orange); clip-path: polygon(0 0,100% 0,100% 74%,74% 100%,0 100%); transition: transform .3s var(--ease); }
+  .play svg { width: 38px; fill: #fff; } .play.sm { width: 62px; height: 62px; } .play.sm svg { width: 26px; }
+  .vmain:hover .play, .vi:hover .play { transform: scale(1.08); }
+  .note { margin: 1.6rem 0 3rem; color: var(--muted); font-size: .92rem; }
+  .vgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; align-items: start; }
+  .vi { position: relative; aspect-ratio: 4/3; background: var(--night); cursor: pointer; overflow: hidden; }
+  .vi h3 { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.4rem 1rem 1rem; color: #fff; font-size: 1.1rem; background: linear-gradient(0deg, rgba(10,26,16,.9), transparent); }
+  .vgrid { grid-template-columns: repeat(3, 1fr); }
+  .vd { border: 0; padding: 0; background: #000; margin: auto; width: min(1100px, 94vw); } .vd::backdrop { background: rgba(10,26,16,.92); }
+  .vd video { width: 100%; max-height: 84vh; display: block; }
+  .vd-x { position: fixed; top: 20px; right: 24px; width: 48px; height: 48px; background: var(--orange); color: #fff; border: 0; font-size: 1.8rem; }
+  @media (max-width: 860px) { .vgrid { grid-template-columns: 1fr 1fr; } .vi { margin-top: 0 !important; } }
+</style>
+<script>
+  const vd = document.getElementById('vd') as HTMLDialogElement;
+  const v = vd.querySelector('video')!;
+  const open = (src: string) => { v.src = src; vd.showModal(); v.play().catch(() => {}); };
+  document.querySelectorAll<HTMLElement>('[data-video]').forEach((el) => {
+    el.addEventListener('click', () => open(el.dataset.video!));
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el.dataset.video!); } });
+  });
+  const close = () => { v.pause(); v.removeAttribute('src'); vd.close(); };
+  vd.querySelector('.vd-x')!.addEventListener('click', close);
+  vd.addEventListener('click', (e) => { if (e.target === vd) close(); });
+  vd.addEventListener('close', () => v.pause());
+</script>

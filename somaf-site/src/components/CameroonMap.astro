@@ -1,0 +1,49 @@
+---
+/** Carte schématique du Cameroun avec les projets géolocalisés. Silhouette simplifiée (non cartographique). */
+import { PROJETS } from '../data/projets';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const W = 520, H = 760, lon0 = 8.2, lon1 = 16.5, lat0 = 1.6, lat1 = 13.3;
+const x = (l: number) => 30 + ((l - lon0) / (lon1 - lon0)) * (W - 60);
+const y = (l: number) => H - 30 - ((l - lat0) / (lat1 - lat0)) * (H - 60);
+const border: [number, number][] = [[14.2,13.05],[14.6,12.4],[15.05,12.1],[15.1,11.3],[15.0,10.7],[15.65,10.0],[14.95,9.95],[14.2,9.55],[14.4,8.9],[15.2,8.0],[15.55,7.5],[15.2,7.1],[14.8,6.2],[14.5,5.6],[14.6,4.4],[15.1,3.9],[16.2,2.7],[16.0,2.0],[15.1,2.0],[13.3,2.2],[11.3,2.17],[9.8,2.33],[9.9,3.1],[9.6,3.7],[8.9,4.0],[8.55,4.5],[8.8,5.2],[9.4,6.0],[10.1,6.9],[10.6,7.1],[11.1,6.5],[11.9,7.1],[12.3,8.4],[12.8,8.8],[13.2,9.9],[13.6,10.6],[13.9,11.4],[14.1,12.0]];
+const d = 'M' + border.map(([a, b]) => `${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join(' L') + ' Z';
+const n1: [number, number][] = [[11.52,3.87],[12.4,5.4],[13.58,7.32],[13.4,9.3],[14.32,10.59],[14.45,11.0],[14.57,11.39]];
+const n1d = 'M' + n1.map(([a, b]) => `${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join(' L');
+const villes: [string, number, number][] = [['Yaoundé', 11.52, 3.87], ['Douala', 9.7, 4.05], ['Ngaoundéré', 13.58, 7.32], ['Garoua', 13.4, 9.3], ['Maroua', 14.32, 10.59], ['Kribi', 9.91, 2.94], ['Buea', 9.24, 4.15], ['Ebolowa', 11.15, 2.9], ['Bamenda', 10.15, 5.96]];
+---
+<div class:list={['cmap', { compact }]}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Carte des chantiers et références du Groupe SOMAF au Cameroun">
+    <defs>
+      <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#C7D3CA" /></pattern>
+      <clipPath id="cm"><path d={d} /></clipPath>
+    </defs>
+    <path d={d} fill="#E9EDE8" />
+    <rect width={W} height={H} fill="url(#dots)" clip-path="url(#cm)" />
+    <g class="draw"><path d={d} fill="none" stroke="#0A1A10" stroke-width="1.4" /></g>
+    <g class="draw" style="--t:3s"><path d={n1d} fill="none" stroke="#F8720F" stroke-width="4" stroke-linecap="square" /></g>
+    {villes.map(([n, a, b]) => <text x={x(a) + 9} y={y(b) - 8} class="ville">{n}</text>)}
+    {PROJETS.map((p, i) => (
+      <a href={`/projets/${p.slug}/`} class:list={['pin', p.statut]} style={`--i:${i}`}>
+        <title>{p.titre}</title>
+        <circle class="halo" cx={x(p.coords[0])} cy={y(p.coords[1])} r="7" />
+        <rect x={x(p.coords[0]) - 5} y={y(p.coords[1]) - 5} width="10" height="10" transform={`rotate(45 ${x(p.coords[0])} ${y(p.coords[1])})`} />
+      </a>
+    ))}
+    <g transform={`translate(${x(11.52)} ${y(3.87)})`} class="hq"><rect x="-9" y="-9" width="18" height="18" transform="rotate(45)" /><text x="16" y="22">Siège · Nkolfoulou</text></g>
+  </svg>
+</div>
+
+<style>
+  .cmap { position: relative; }
+  .cmap svg { width: 100%; height: auto; overflow: visible; }
+  .ville { font-family: var(--font-d); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; fill: var(--muted); }
+  .pin rect { fill: var(--green); transition: fill .2s; }
+  .pin.en-cours rect { fill: var(--orange); }
+  .pin:hover rect { fill: var(--night); }
+  .pin .halo { fill: none; stroke: var(--green); opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .pin.en-cours .halo { stroke: var(--orange); animation: halo 2.6s ease-out infinite; animation-delay: calc(var(--i) * 173ms); }
+  @keyframes halo { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(3.4); opacity: 0; } }
+  .hq rect { fill: var(--night); stroke: #fff; stroke-width: 2; }
+  .hq text { font-family: var(--font-d); font-weight: 700; font-size: 15px; text-transform: uppercase; fill: var(--night); letter-spacing: .06em; }
+</style>

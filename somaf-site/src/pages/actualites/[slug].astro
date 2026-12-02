@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+import { ACTUS, type Actu } from '../../data/actualites';
+export function getStaticPaths() {
+  return ACTUS.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props as { a: Actu };
+const others = ACTUS.filter((x) => x.slug !== a.slug).slice(0, 3);
+const fmt = (d?: string) => a.dateTexte ?? (d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Date à préciser');
+const corps = a.texte ?? [];
+const gal = a.galerie ?? [];
+---
+<Base title={a.titre} description={a.resume}>
+  <article>
+    <header class="ah">
+      <div class="wrap ah-in">
+        <nav class="crumbs dark" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span><a href="/actualites/">Actualités</a></span><span aria-current="page">{a.type}</span></nav>
+        <span class="ty" data-reveal="left">{a.type} · {fmt(a.date)}</span>
+        <h1 class="h2" data-reveal="up" data-norot>{a.titre}</h1>
+      </div>
+      <div class="wrap"><div class="ah-img cut-br cut-lg" data-reveal="curtain"><img src={a.image} alt="" /></div></div>
+    </header>
+    <div class="wrap body">
+      <aside class="share"><span>Partager</span><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="WhatsApp">wa</a></aside>
+      <div class="prose">
+        <p class="chapo">{a.resume}</p>
+        {corps.map((t) => <p>{t}</p>)}
+        {a.video && <video class="vid" controls preload="none" poster={a.image} src={a.video}></video>}
+      </div>
+    </div>
+    {gal.length > 0 && (
+      <div class="wrap agal-wrap">
+        <span class="kicker">Galerie photos · {gal.length}</span>
+        <div class="agal">
+          {gal.map((g, k) => (
+            <button class:list={['gi', ['cut-tr', '', 'cut-bl', '', '', 'cut-br'][k % 6]]} data-src={g} aria-label="Agrandir la photo"><img src={g} alt="" loading="lazy" /></button>
+          ))}
+        </div>
+      </div>
+    )}
+  </article>
+  <dialog class="lb" id="lb"><img alt="" /><button class="lb-x" aria-label="Fermer">×</button></dialog>
+  <section class="section-sm bg-paper">
+    <div class="wrap">
+      <span class="kicker">À lire aussi</span>
+      <div class="more">{others.map((o, i) => <a href={`/actualites/${o.slug}/`} style={`margin-top:${[0, 26, 8][i]}px`} data-reveal="up"><div class="mi cut-tr"><img src={o.image} alt="" loading="lazy" /></div><span class="ty">{o.type}</span><h3>{o.titre}</h3></a>)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .ah { padding-top: clamp(3rem, 6vw, 5rem); }
+  .crumbs.dark { color: var(--muted); margin-bottom: 2rem; } .crumbs.dark a:hover { color: var(--ink); }
+  .ty { font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .85rem; color: var(--orange); }
+  .ah h1 { margin: 1rem 0 2.4rem; max-width: 22ch; }
+  .ah-img { aspect-ratio: 21/9; } .ah-img img { width: 100%; height: 100%; object-fit: cover; }
+  .body { display: grid; grid-template-columns: 160px minmax(0, 720px); gap: 3rem; padding-block: clamp(3rem, 6vw, 5rem); }
+  .share { display: flex; flex-direction: column; gap: .5rem; position: sticky; top: 120px; align-self: start; }
+  .share span { font-family: var(--font-d); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; color: var(--muted); }
+  .share a { width: 42px; height: 42px; display: grid; place-items: center; background: var(--paper); font-weight: 700; clip-path: polygon(0 0,100% 0,100% 70%,70% 100%,0 100%); }
+  .share a:hover { background: var(--green); color: #fff; }
+  .prose p { margin-bottom: 1.2rem; color: var(--ink-2); }
+  .chapo { font-size: 1.3rem; font-weight: 600; color: var(--ink) !important; }
+  .prose blockquote { font-family: var(--font-d); font-weight: 600; font-size: 1.8rem; line-height: 1.2; border-left: 4px solid var(--orange); padding-left: 1.4rem; margin: 2rem 0; }
+  .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; margin-top: 1.6rem; align-items: start; }
+  .mi { aspect-ratio: 16/10; margin-bottom: .8rem; overflow: hidden; } .mi img { width: 100%; height: 100%; object-fit: cover; }
+  .more h3 { font-size: 1.3rem; margin-top: .3rem; }
+  .vid { width: 100%; aspect-ratio: 16/9; background: var(--night); margin: 1rem 0 1.6rem; }
+  .agal-wrap { padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .agal { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .8rem; margin-top: 1.4rem; }
+  .agal .gi { border: 0; padding: 0; aspect-ratio: 4/3; overflow: hidden; background: var(--paper-2); cursor: zoom-in; }
+  .agal .gi img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out); }
+  .agal .gi:hover img { transform: scale(1.06); }
+  .lb { border: 0; padding: 0; background: transparent; margin: auto; } .lb::backdrop { background: rgba(10,26,16,.92); }
+  .lb img { max-width: 92vw; max-height: 86vh; object-fit: contain; }
+  .lb-x { position: fixed; top: 20px; right: 24px; width: 48px; height: 48px; background: var(--orange); color: #fff; border: 0; font-size: 1.8rem; }
+  @media (max-width: 560px) { .agal { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 800px) { .body { grid-template-columns: 1fr; } .share { position: static; flex-direction: row; align-items: center; } .more { grid-template-columns: 1fr; } .more a { margin-top: 0 !important; } }
+</style>
+<script>
+  const lb = document.getElementById('lb') as HTMLDialogElement;
+  document.querySelectorAll<HTMLButtonElement>('.agal .gi').forEach((b) => b.addEventListener('click', () => { lb.querySelector('img')!.src = b.dataset.src!; lb.showModal(); }));
+  lb.addEventListener('click', () => lb.close());
+</script>

@@ -1,0 +1,175 @@
+---
+import { NAV, SITE } from '../data/site';
+import { LOGO, u } from '../data/images';
+const path = Astro.url.pathname;
+const isActive = (href: string) => href !== '/' && path.startsWith(href.split('?')[0]);
+const megaImg: Record<string, string> = {
+  'Le Groupe': u('steelWorkers', 700),
+  'Métiers & Services': u('paver', 700),
+  'Nos références': u('craneDusk', 700),
+  'SOMAF en plus': u('rebarCrew', 700),
+};
+---
+<div class="util on-dark">
+  <div class="wrap util-in">
+    <div class="util-l">
+      <a href={SITE.phoneHref}>{SITE.phone}</a>
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <span class="hide-sm">{SITE.bp}</span>
+    </div>
+    <div class="util-r">
+      <a href={SITE.webmail} class="hide-sm">Webmail</a>
+      <a href="/carrieres/" class="hide-sm">Carrières</a>
+      <div class="lang" role="group" aria-label="Langue"><a href="#" aria-current="true">FR</a><a href="#">EN</a></div>
+    </div>
+  </div>
+</div>
+
+<header class="hdr" id="hdr">
+  <div class="wrap hdr-in">
+    <a href="/" class="logo" aria-label="Groupe SOMAF — accueil">
+      <img src={LOGO} alt="Groupe SOMAF" width="208" height="128" />
+      <span class="logo-tag">Bâtiment<br/>& Travaux Publics</span>
+    </a>
+
+    <nav class="mainnav" aria-label="Navigation principale">
+      <ul>
+        {NAV.map((item) => (
+          <li class={item.children ? 'has-mega' : ''}>
+            <a href={item.href} class:list={[{ active: isActive(item.href) }]}>{item.label}{item.children && <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>}</a>
+            {item.children && (
+              <div class="mega">
+                <div class="wrap mega-in">
+                  <div class="mega-intro">
+                    <span class="kicker">{item.label}</span>
+                    <a href={item.href} class="mega-all">Tout voir <span class="ar">→</span></a>
+                  </div>
+                  <ul class="mega-links">
+                    {item.children.map((c, i) => (
+                      <li style={`--i:${i}`}><a href={c.href}><span class="n">{String(i + 1).padStart(2, '0')}</span>{c.label}</a></li>
+                    ))}
+                  </ul>
+                  <div class="mega-img cut-tr"><img src={megaImg[item.label]} alt="" loading="lazy" /></div>
+                </div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="hdr-cta">
+      <a href="/contact/" class="btn btn-orange">Contact <span class="ar">→</span></a>
+      <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobnav"><span></span><span></span><span></span></button>
+      <div class="mobnav on-dark" id="mobnav" aria-hidden="true">
+        {NAV.map((item) => (
+          <details>
+            <summary>{item.label}</summary>
+            {item.children ? (
+              <ul>{item.children.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
+            ) : <ul><li><a href={item.href}>Voir la page</a></li></ul>}
+          </details>
+        ))}
+        <a href="/contact/" class="btn btn-orange mobnav-cta">Nous contacter <span class="ar">→</span></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .util { background: var(--night); color: rgba(255,255,255,.72); font-size: .86rem; }
+  .util-in { display: flex; justify-content: space-between; align-items: center; height: 38px; gap: 1rem; }
+  .util-l, .util-r { display: flex; gap: 1.6rem; align-items: center; }
+  .util a:hover { color: #fff; }
+  .lang { display: flex; font-family: var(--font-d); font-weight: 700; letter-spacing: .08em; }
+  .lang a { padding: .1rem .55rem; }
+  .lang a[aria-current] { background: var(--green); color: #fff; clip-path: polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%); }
+
+  .hdr { position: sticky; top: 0; z-index: 60; background: #fff; border-bottom: 1px solid var(--line); transition: box-shadow .3s, transform .4s var(--ease); }
+  .hdr.is-scrolled { box-shadow: 0 10px 30px -12px rgba(10,26,16,.25); }
+  .hdr.is-hidden { transform: translateY(-100%); }
+  .hdr-in { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); gap: 2rem; transition: height .3s; }
+  .hdr.is-scrolled .hdr-in { height: 72px; }
+  .logo { display: flex; align-items: center; gap: .9rem; flex: none; }
+  .logo img { height: 58px; width: auto; transition: height .3s; }
+  .hdr.is-scrolled .logo img { height: 48px; }
+  .logo-tag { font-family: var(--font-d); font-weight: 700; font-size: .78rem; line-height: 1.15; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); padding-left: .9rem; border-left: 2px solid var(--orange); }
+
+  .mainnav > ul { display: flex; list-style: none; height: 100%; }
+  .mainnav > ul > li > a { position: relative; display: flex; align-items: center; height: var(--header-h); padding: 0 .8rem; white-space: nowrap; font-family: var(--font-d); font-weight: 700; font-size: 1.04rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); transition: color .2s, height .3s; }
+  .hdr.is-scrolled .mainnav > ul > li > a { height: 72px; }
+  .mainnav > ul > li > a::after { content: ""; position: absolute; left: 1rem; right: 1rem; bottom: 18px; height: 3px; background: var(--orange); transform: scaleX(0) skewX(-30deg); transform-origin: left; transition: transform .35s var(--ease); }
+  .mainnav > ul > li:hover > a::after, .mainnav a.active::after { transform: scaleX(1) skewX(-30deg); }
+  .mainnav > ul > li:hover > a, .mainnav a.active { color: var(--green); }
+  .chev { width: 11px; height: 11px; margin-left: .4rem; fill: none; stroke: var(--orange); stroke-width: 2.2; stroke-linecap: square; transition: transform .3s var(--ease); }
+  .has-mega:hover .chev, .has-mega:focus-within .chev { transform: rotate(180deg); }
+
+  .mega { position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-top: 3px solid var(--green); box-shadow: 0 30px 60px -20px rgba(10,26,16,.3); clip-path: polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .25s, transform .35s var(--ease), visibility .25s; }
+  .has-mega:hover .mega, .has-mega:focus-within .mega { opacity: 1; visibility: visible; transform: none; }
+  .mega-in { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 3rem; padding: 2.4rem 0 2.8rem; }
+  .mega-all { display: inline-flex; gap: .5rem; margin-top: 1.4rem; font-family: var(--font-d); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink); }
+  .mega-links { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: .2rem 2rem; }
+  .mega-links a { display: flex; gap: .8rem; align-items: baseline; padding: .6rem 0; border-bottom: 1px solid var(--line); font-weight: 500; transition: color .2s, padding .3s var(--ease); }
+  .mega-links a:hover { color: var(--green); padding-left: .4rem; }
+  .mega-links .n { font-family: var(--font-d); font-weight: 700; font-size: .8rem; color: var(--orange); }
+  .has-mega:hover .mega-links li { animation: megaIn .5s var(--ease-out) both; animation-delay: calc(var(--i) * 35ms + (var(--i) * var(--i)) * 4ms); }
+  @keyframes megaIn { from { opacity: 0; transform: translateX(-10px); } }
+  .mega-img { height: 190px; overflow: hidden; }
+  .mega-img img { width: 100%; height: 100%; object-fit: cover; }
+
+  .hdr-cta { position: relative; display: flex; align-items: center; gap: .8rem; }
+  .burger { display: none; width: 48px; height: 48px; background: var(--night); border: 0; flex-direction: column; justify-content: center; align-items: flex-end; gap: 6px; padding: 0 12px; }
+  .burger span { display: block; height: 2px; background: #fff; transition: transform .3s var(--ease), width .3s; }
+  .burger span:nth-child(1) { width: 24px; } .burger span:nth-child(2) { width: 16px; } .burger span:nth-child(3) { width: 20px; }
+  .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(8px) rotate(45deg); width: 24px; }
+  .burger[aria-expanded="true"] span:nth-child(2) { width: 0; }
+  .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); width: 24px; }
+
+  /* Menu mobile : panneau compact ancré sous le burger, légèrement transparent */
+  .mobnav { position: absolute; top: calc(100% + 10px); right: 0; z-index: 55; width: min(300px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; padding: .4rem 1.1rem 1.1rem; background: rgba(10,26,16,.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; border-top: 3px solid var(--orange); box-shadow: 0 24px 50px -16px rgba(10,26,16,.55); clip-path: polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%); opacity: 0; visibility: hidden; transform: translateY(-8px); transform-origin: top right; transition: opacity .25s, transform .3s var(--ease), visibility .25s; }
+  .mobnav.is-open { opacity: 1; visibility: visible; transform: none; }
+  .mobnav details { border-bottom: 1px solid rgba(255,255,255,.12); }
+  .mobnav summary { list-style: none; padding: .75rem 0; font-family: var(--font-d); font-weight: 700; font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; display: flex; justify-content: space-between; }
+  .mobnav summary::-webkit-details-marker { display: none; }
+  .mobnav-cta { margin-top: 1rem; width: 100%; justify-content: center; }
+  .hdr-cta .mobnav .btn { display: inline-flex; }
+  .mobnav summary::after { content: "+"; color: var(--orange); }
+  .mobnav details[open] summary::after { content: "–"; }
+  .mobnav ul { list-style: none; padding: 0 0 .7rem .8rem; border-left: 2px solid rgba(255,255,255,.12); margin-left: .2rem; }
+  .mobnav li a { display: block; padding: .35rem 0; font-size: .92rem; color: rgba(255,255,255,.8); }
+  .mobnav li a:hover { color: #fff; }
+  @media (min-width: 1181px) { .mobnav { display: none; } }
+
+  @media (max-width: 1340px) and (min-width: 1181px) { .logo-tag { display: none; } .hdr-in { gap: 1.2rem; } .mainnav > ul > li > a { padding: 0 .6rem; font-size: .98rem; } }
+  @media (max-width: 1180px) { .mainnav, .logo-tag { display: none; } .burger { display: flex; } }
+  @media (max-width: 640px) { .hide-sm { display: none; } .util-l a:nth-child(2) { display: none; } .hdr-cta .btn { display: none; } }
+</style>
+
+<script>
+  const hdr = document.getElementById('hdr')!;
+  let last = 0;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    hdr.classList.toggle('is-scrolled', y > 40);
+    hdr.classList.toggle('is-hidden', y > 500 && y > last + 4);
+    if (y < last - 4) hdr.classList.remove('is-hidden');
+    last = y;
+  }, { passive: true });
+  const burger = document.getElementById('burger')!;
+  const mob = document.getElementById('mobnav')!;
+  const setMenu = (open: boolean) => {
+    burger.setAttribute('aria-expanded', String(open));
+    mob.classList.toggle('is-open', open);
+    mob.setAttribute('aria-hidden', String(!open));
+    if (open) hdr.classList.remove('is-hidden');
+  };
+  burger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setMenu(burger.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('click', (e) => {
+    if (!mob.contains(e.target as Node)) setMenu(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  mob.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+</script>

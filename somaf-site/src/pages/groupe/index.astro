@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SubNav from '../../components/SubNav.astro';
+import Terrain from '../../components/Terrain.astro';
+import { NAV, CONTENT, SITE } from '../../data/site';
+import { S, u } from '../../data/images';
+const timeline = [
+  { y: '1995', t: 'Création du Groupe SOMAF', d: 'Fondation de l’entreprise par l’ingénieur en génie civil MOUAFO Louis Marie.' },
+  { y: '2008', t: 'Programme triennal', d: 'Aménagement de routes en terre dans le cadre du programme 2008-2010.' },
+  { y: '2009', t: 'Université de Ngaoundéré', d: 'Livraison du Centre des NTIC, premier d’une série d’ouvrages universitaires.' },
+  { y: '2014', t: 'Ngaoundéré – Belel', d: 'Travaux routiers dans l’Adamaoua et livraison de la FMSP de l’Université de Douala.' },
+  { y: '2016', t: 'CAN 2016', d: 'Construction, extension et équipement du Parliamentarian Flats Hotel de Buea.' },
+  { y: '2018', t: 'Route de Nomayos', d: 'Bitumage de l’accès à la cimenterie et ouvrage d’art associé.' },
+  { y: '2023', t: 'Siège de l’ART', d: 'Inauguration de l’immeuble siège de l’ART par le Premier ministre, le 20 octobre 2023.' },
+];
+---
+<Base title="Qui sommes-nous ?" description="Créé en 1995, le Groupe SOMAF est l’une des grandes entreprises du génie civil au Cameroun.">
+  <PageHero title="Qui sommes-nous ?" kicker="Le Groupe" image={u('steelWorkers', 2200)} crumbs={[{ label: 'Le Groupe', href: '/groupe/' }, { label: 'Qui sommes-nous ?' }]} intro={CONTENT.quiSommesNous[0]} />
+  <SubNav items={NAV[0].children!} />
+
+  <section class="section">
+    <div class="wrap qsn">
+      <div class="qsn-text">
+        <span class="kicker" data-reveal="left">Notre histoire</span>
+        <h2 class="h2" data-reveal="up" style="margin:1rem 0 1.6rem">Un acteur reconnu et incontournable du BTP camerounais</h2>
+        {CONTENT.quiSommesNous.slice(1).map((p) => <p class="lead" data-reveal="up" style="margin-bottom:1.2rem">{p}</p>)}
+      </div>
+      <div class="qsn-imgs">
+        <div class="q1 cut-tr cut-lg" data-reveal="curtain"><img src={S.base} alt="Base principale de Nkolfoulou" loading="lazy" /></div>
+        <div class="q2 img-slant-r" data-reveal="curtain-r"><img src={S.centrale} alt="Centrale d’enrobés" loading="lazy" data-speed="-0.04" /></div>
+        <div class="q-year" data-reveal="up"><b>1995</b><span>Année de création</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mot du fondateur -->
+  <section class="section bg-night on-dark slant-tb founder">
+    <div class="wrap overlap">
+      <div class="ov-media"><div class="f-img" data-reveal="curtain"><img src={u('workshop', 1400)} alt="" loading="lazy" /><span class="f-ph">Portrait du fondateur<br/>à fournir</span></div></div>
+      <div class="ov-panel panel panel-green cut-br" data-reveal="up">
+        <span class="kicker">Mot du fondateur</span>
+        <blockquote>« Nos collaboratrices, collaborateurs et partenaires sont notre force. Notre groupe est construit autour d’un esprit d’équipe soudé par l’engagement individuel. »</blockquote>
+        <p class="f-name"><strong>{SITE.directorTitle} {SITE.director}</strong><br/>Fondateur, Administrateur Directeur Général<br/>Officier de l’Ordre National de la Valeur</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frise -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="kicker" data-reveal="left">Repères</span><h2 class="h2" data-reveal="up">Trente ans de chantiers</h2></div><p class="lead" data-reveal="right">Les grandes étapes du Groupe, du premier chantier au corridor Douala – N’Djamena.</p></div>
+      <div class="tl">
+        <svg class="tl-line draw" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,40 160,30 330,44 500,22 680,36 850,18 1020,32 1200,12" fill="none" stroke="#F8720F" stroke-width="3" vector-effect="non-scaling-stroke" /></svg>
+        {timeline.map((e, i) => (
+          <div class="tl-i" style={`--o:${[0, 34, 8, 46, 14, 52, 20, 60][i]}px`} data-reveal="up">
+            <span class="tl-y">{e.y}</span><h3>{e.t}</h3><p>{e.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .qsn { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .qsn-imgs { position: relative; min-height: 560px; }
+  .q1 { position: absolute; top: 0; left: 0; width: 74%; height: 76%; }
+  .q2 { position: absolute; right: 0; bottom: 0; width: 58%; height: 46%; border: 10px solid #fff; }
+  .q1 img, .q2 img { width: 100%; height: 100%; object-fit: cover; }
+  .q-year { position: absolute; left: 6%; bottom: 4%; background: var(--orange); color: #fff; padding: 1rem 1.4rem; clip-path: polygon(0 0,100% 0,100% 72%,86% 100%,0 100%); }
+  .q-year b { display: block; font-family: var(--font-d); font-size: 3rem; line-height: 1; }
+  .q-year span { font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; }
+  .founder { padding-block: clamp(7rem, 12vw, 11rem); }
+  .f-img { position: relative; aspect-ratio: 4/3; background: #1a2a20; }
+  .f-img img { width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+  .f-ph { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-family: var(--font-d); font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: rgba(255,255,255,.8); }
+  .founder blockquote { font-family: var(--font-d); font-weight: 600; font-size: clamp(1.5rem, 2.4vw, 2.2rem); line-height: 1.2; margin: 1.2rem 0 1.6rem; }
+  .f-name { color: rgba(255,255,255,.8); }
+  .tl { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3rem 2rem; padding-top: 3rem; }
+  .tl-line { position: absolute; top: 0; left: 0; width: 100%; height: 60px; }
+  .tl-i { margin-top: var(--o); border-left: 3px solid var(--green); padding-left: 1.2rem; }
+  .tl-y { font-family: var(--font-d); font-weight: 800; font-size: 2.6rem; color: var(--orange); line-height: 1; }
+  .tl-i h3 { font-size: 1.35rem; margin: .5rem 0; }
+  .tl-i p { color: var(--muted); font-size: .96rem; }
+  @media (max-width: 1024px) { .qsn { grid-template-columns: 1fr; } .tl { grid-template-columns: 1fr 1fr; } .tl-line { display: none; } }
+  @media (max-width: 560px) { .tl { grid-template-columns: 1fr; } .tl-i { margin-top: 0; } .qsn-imgs { min-height: 420px; } }
+</style>

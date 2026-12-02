@@ -1,0 +1,15 @@
+---
+import type { Projet } from '../data/projets';
+import { CATEGORIES } from '../data/projets';
+interface Props { p: Projet; style?: string; reveal?: string; class?: string }
+const { p, style, reveal = 'up', class: cls } = Astro.props;
+---
+<a href={`/projets/${p.slug}/`} class:list={['pcard', cls]} style={style} data-reveal={reveal} data-cat={p.categorie} data-statut={p.statut}>
+  <img src={p.image} alt={p.titre} loading="lazy" />
+  <span class="corner" aria-hidden="true">↗</span>
+  <div class="pc-in">
+    <span class:list={['tag', { live: p.statut === 'en-cours' }]}>{p.statut === 'en-cours' ? 'En cours' : CATEGORIES[p.categorie].replace('Bâtiments ', '')}</span>
+    <h3>{p.titre}</h3>
+    <p>{p.lieu}{p.annee ? ` · ${p.annee}` : ''}</p>
+  </div>
+</a>

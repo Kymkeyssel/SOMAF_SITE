@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SubNav from '../components/SubNav.astro';
+import { NAV, CONTENT } from '../data/site';
+import { u, S } from '../data/images';
+const parcours = [
+  { t: 'Stages académiques', d: 'Pour les étudiants des écoles d’ingénieurs, IUT et universités, en conduite de travaux, topographie, génie civil ou administration.' },
+  { t: 'Stages de perfectionnement', d: 'Pour les jeunes diplômés et professionnels qui souhaitent consolider une compétence sur nos chantiers.' },
+  { t: 'Pré-emploi & insertion', d: 'Détecter les aptitudes de personnes éloignées de l’emploi, les former et les accompagner vers un métier.' },
+];
+/* ⚠ Offres fictives pour la maquette */
+const offres = [
+  { t: 'Conducteur de travaux routiers', l: 'Yaoundé · Chantier COMIFAC', c: 'CDD chantier' },
+  { t: 'Ingénieur génie civil — études', l: 'Yaoundé · Nkolfoulou', c: 'CDI' },
+  { t: 'Chef d’atelier mécanique engins', l: 'Yaoundé · Base principale', c: 'CDI' },
+  { t: 'Topographe', l: 'Yaoundé · Chantier de Nkozoa', c: 'CDD chantier' },
+];
+---
+<Base title="Carrière et emploi">
+  <PageHero title="Carrière et emploi" kicker="Nous rejoindre" image={u('gravelCrew', 2200)} crumbs={[{ label: 'Carrières' }]} intro={CONTENT.carriere} />
+  <SubNav items={NAV[4].children!} />
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="kicker" data-reveal="left">Parcours</span><h2 class="h2" data-reveal="up">Apprendre sur de vrais chantiers</h2></div><p class="lead" data-reveal="right">Nos équipes transmettent leur savoir-faire, de la base de Nkolfoulou aux chantiers de l’Extrême-Nord.</p></div>
+      <div class="pc">{parcours.map((p, i) => <div class:list={['pci', i === 1 ? 'dark on-dark cut-br' : 'cut-tr']} style={`margin-top:${[0, 46, 18][i]}px`} data-reveal="up"><span>{String(i + 1).padStart(2, '0')}</span><h3 class="h3">{p.t}</h3><p>{p.d}</p></div>)}</div>
+    </div>
+  </section>
+  <section class="section bg-paper slant-t">
+    <div class="wrap jobs">
+      <div>
+        <span class="kicker">Offres en cours</span>
+        <h2 class="h2" style="margin:1rem 0 2rem">Postes ouverts</h2>
+        <p class="note">Offres d’exemple pour la maquette.</p>
+        <ul class="ol">{offres.map((o) => <li data-reveal="right"><div><h3>{o.t}</h3><p>{o.l}</p></div><span>{o.c}</span><a href="#candidature" class="link-arrow">Postuler <span class="ar">→</span></a></li>)}</ul>
+      </div>
+      <form id="candidature" class="cand panel cut-tr cut-lg" onsubmit="event.preventDefault();this.querySelector('button').textContent='Candidature envoyée ✓'">
+        <h2 class="h3">Candidature spontanée</h2>
+        <div class="field"><label for="c-n">Nom complet</label><input id="c-n" required /></div>
+        <div class="field"><label for="c-e">E-mail</label><input id="c-e" type="email" required /></div>
+        <div class="field"><label for="c-t">Téléphone</label><input id="c-t" placeholder="+237 6XX XX XX XX" /></div>
+        <div class="field"><label for="c-p">Poste ou type de stage</label><select id="c-p"><option>Stage académique</option><option>Stage de perfectionnement</option><option>Pré-emploi</option><option>Emploi</option></select></div>
+        <div class="field"><label for="c-cv">CV (PDF)</label><input id="c-cv" type="file" accept=".pdf,.doc,.docx" /></div>
+        <button class="btn btn-orange">Envoyer ma candidature <span class="ar">→</span></button>
+      </form>
+    </div>
+  </section>
+  <section class="section-sm"><div class="wrap overlap rev"><div class="ov-media"><div class="sp img-slant-l" data-reveal="curtain-r"><img src={S.sport} alt="" loading="lazy" /></div></div><div class="ov-panel panel panel-night cut-br" data-reveal="up"><span class="kicker">Vie d’entreprise</span><h2 class="h3" style="margin:.8rem 0">Sport, Fête du travail, cérémonies</h2><p style="color:rgba(255,255,255,.75)">L’esprit d’équipe se construit aussi hors des chantiers.</p><a href="/sport/" class="btn btn-orange" style="margin-top:1.4rem">Activités sportives <span class="ar">→</span></a></div></div></section>
+</Base>
+<style>
+  .pc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; align-items: start; }
+  .pci { background: var(--paper); padding: 2.4rem 2rem; }
+  .pci.dark { background: var(--green); color: #fff; }
+  .pci span { font-family: var(--font-d); font-weight: 800; font-size: 3rem; color: var(--orange); line-height: 1; }
+  .pci h3 { margin: 1rem 0 .6rem; } .pci p { color: var(--muted); } .pci.dark p { color: rgba(255,255,255,.8); }
+  .jobs > * { min-width: 0; }
+  .jobs { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .note { display: inline-block; background: #FFF3E8; border-left: 4px solid var(--orange); padding: .5rem .9rem; font-size: .9rem; margin-bottom: 1.4rem; }
+  .ol { list-style: none; }
+  .ol li { display: grid; grid-template-columns: 1fr auto auto; gap: 1.4rem; align-items: center; padding: 1.3rem 0; border-bottom: 2px solid var(--line); }
+  .ol h3 { font-size: 1.4rem; } .ol p { color: var(--muted); font-size: .95rem; }
+  .ol li > span { font-size: .8rem; font-weight: 700; background: #fff; padding: .3rem .6rem; }
+  .cand { display: grid; gap: 1.1rem; }
+  .sp { aspect-ratio: 16/9; } .sp img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 960px) { .pc, .jobs { grid-template-columns: 1fr; } .pci { margin-top: 0 !important; } .ol li { grid-template-columns: 1fr; gap: .5rem; } }
+</style>

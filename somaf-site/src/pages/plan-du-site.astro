@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { NAV } from '../data/site';
+import { PROJETS } from '../data/projets';
+import { ACTUS } from '../data/actualites';
+---
+<Base title="Plan du site">
+  <section class="section">
+    <div class="wrap">
+      <h1 class="h2" style="margin-bottom:3rem">Plan du site</h1>
+      <div class="pds">
+        <div><h2 class="h3"><a href="/">Accueil</a></h2><ul><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li></ul></div>
+        {NAV.map((n) => <div><h2 class="h3"><a href={n.href}>{n.label}</a></h2>{n.children && <ul>{n.children.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>}</div>)}
+        <div><h2 class="h3">Projets</h2><ul>{PROJETS.map((p) => <li><a href={`/projets/${p.slug}/`}>{p.titre}</a></li>)}</ul></div>
+        <div><h2 class="h3">Actualités</h2><ul>{ACTUS.map((a) => <li><a href={`/actualites/${a.slug}/`}>{a.titre}</a></li>)}</ul></div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .pds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4rem; }
+  .pds ul { list-style: none; margin-top: .8rem; display: grid; gap: .35rem; }
+  .pds a:hover { color: var(--green); }
+  @media (max-width: 860px) { .pds { grid-template-columns: 1fr 1fr; } }
+</style>

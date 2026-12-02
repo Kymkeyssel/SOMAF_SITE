@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../data/images';
+---
+<Base title="Page introuvable">
+  <section class="nf on-dark">
+    <img src={u('dirtRoad', 2000)} alt="" />
+    <div class="wrap">
+      <span class="kicker">Erreur 404</span>
+      <h1 class="h1">Route barrée</h1>
+      <p class="lead">Cette page n’existe pas ou a été déplacée. Les anciennes adresses du site sont redirigées vers leurs nouvelles pages.</p>
+      <div style="display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap"><a href="/" class="btn btn-orange">Retour à l’accueil <span class="ar">→</span></a><a href="/plan-du-site/" class="btn btn-ghost">Plan du site</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { position: relative; min-height: 76vh; display: flex; align-items: center; background: var(--night); color: #fff; overflow: hidden; clip-path: polygon(0 0,100% 0,100% 90%,40% 100%,0 94%); }
+  .nf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .3; }
+  .nf .wrap { position: relative; }
+  .nf h1 { margin: 1rem 0; }
+</style>

@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CameroonMap from '../../components/CameroonMap.astro';
+import { enCours } from '../../data/projets';
+import { u } from '../../data/images';
+---
+<Base title="Chantiers en cours">
+  <PageHero title="Chantiers en cours" kicker="Sur le terrain" image={u('aerialTruck', 2200)} crumbs={[{ label: 'Nos références', href: '/references/' }, { label: 'Chantiers en cours' }]} intro="Sièges institutionnels, campus universitaire et lieu de culte : suivez l’avancement des chantiers en cours du Groupe SOMAF." />
+  <section class="section">
+    <div class="wrap ce">
+      <div class="ce-list">
+        {enCours.map((p, i) => (
+          <a href={`/projets/${p.slug}/`} class:list={['cr', { big: i === 0 }]} style={`margin-left:${[0, 0, 30, 10, 44, 0, 22, 8, 36][i] ?? 0}px`} data-reveal={i === 0 ? 'curtain' : 'up'}>
+            <div class:list={['cr-img', i % 2 ? 'cut-tr' : 'cut-bl']}><img src={p.image} alt="" loading="lazy" /></div>
+            <div class="cr-tx">
+              <span class="cr-live"><i></i>{p.region}{p.annee ? ` · ${p.annee}` : ''}</span>
+              <h2>{p.titre}</h2>
+              <p>{p.lieu}{p.client ? ` — ${p.client}` : ''}</p>
+              {p.chiffres && <ul>{p.chiffres.map((c) => <li><small>{c.k}</small><b>{c.v}</b></li>)}</ul>}
+            </div>
+          </a>
+        ))}
+      </div>
+      <aside class="ce-map"><div data-reveal="right"><CameroonMap /></div><p class="muted" style="font-size:.9rem;margin-top:1rem">Losanges orange : chantiers en cours · vert : références livrées.</p></aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .ce { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .ce-map { position: sticky; top: 110px; }
+  .ce-list { display: grid; gap: 1.4rem; }
+  .cr { display: grid; grid-template-columns: 220px 1fr; gap: 1.6rem; align-items: center; padding-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
+  .cr.big { grid-template-columns: 1fr; background: var(--night); color: #fff; padding: 0 0 2rem; border: 0; }
+  .cr.big .cr-tx { padding: 0 2rem; }
+  .cr-img { aspect-ratio: 4/3; overflow: hidden; } .cr.big .cr-img { aspect-ratio: 16/8; }
+  .cr-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
+  .cr:hover .cr-img img { transform: scale(1.06); }
+  .cr-live { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; color: var(--orange); }
+  .cr-live i { width: 8px; height: 8px; background: var(--orange); animation: bl 1.4s steps(2) infinite; }
+  @keyframes bl { 50% { opacity: .2; } }
+  .cr h2 { font-size: clamp(1.4rem, 2vw, 2rem); margin: .4rem 0; transition: color .2s; }
+  .cr:hover h2 { color: var(--green); } .cr.big:hover h2 { color: #FFB37A; }
+  .cr p { color: var(--muted); } .cr.big p { color: rgba(255,255,255,.7); }
+  .cr ul { list-style: none; display: flex; gap: 1.8rem; margin-top: 1rem; flex-wrap: wrap; }
+  .cr li small { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .cr.big li small { color: rgba(255,255,255,.55); }
+  .cr li b { font-family: var(--font-d); font-size: 1.5rem; }
+  @media (max-width: 1024px) { .ce { grid-template-columns: 1fr; } .ce-map { position: static; max-width: 460px; } }
+  @media (max-width: 600px) { .cr { grid-template-columns: 1fr; margin-left: 0 !important; } }
+</style>

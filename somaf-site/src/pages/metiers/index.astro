@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { METIERS } from '../../data/metiers';
+import { u } from '../../data/images';
+---
+<Base title="Métiers & Services">
+  <PageHero title="Métiers & Services" kicker="Notre savoir-faire" image={u('paverCrew', 2200)} crumbs={[{ label: 'Métiers & Services' }]} intro="Routes, génie civil, bâtiments, parc matériel, béton prêt à l’emploi, enrobés et équipement : un groupe intégré pour mener vos projets de bout en bout." tall />
+  <section class="section">
+    <div class="wrap mlist">
+      {METIERS.map((m, i) => (
+        <a href={`/metiers/${m.slug}/`} class:list={['mrow', { rev: i % 2 }]}>
+          <div class:list={['mr-img', i % 2 ? 'img-slant-l' : 'img-slant-r']} data-reveal={i % 2 ? 'curtain-r' : 'curtain'}><img src={m.image} alt="" loading="lazy" /></div>
+          <div class="mr-tx" data-reveal="up">
+            <span class="mr-n">{m.num}</span>
+            <h2 class="h2">{m.titre}</h2>
+            <p class="mr-acc">{m.accroche}</p>
+            <p class="muted">{m.intro}</p>
+            <span class="link-arrow" style="margin-top:1.4rem">Découvrir <span class="ar">→</span></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .mlist { display: grid; gap: clamp(3rem, 7vw, 6rem); }
+  .mrow { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; }
+  .mrow.rev .mr-img { order: 2; }
+  .mrow:nth-child(3n+2) .mr-tx { transform: translateY(30px); }
+  .mr-img { aspect-ratio: 16/10; }
+  .mr-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease-out); }
+  .mrow:hover .mr-img img { transform: scale(1.05); }
+  .mr-n { font-family: var(--font-d); font-weight: 800; font-size: 4rem; color: var(--orange); line-height: 1; opacity: .9; }
+  .mr-tx h2 { margin: .4rem 0 .8rem; transition: color .2s; }
+  .mrow:hover h2 { color: var(--green); }
+  .mr-acc { font-family: var(--font-d); font-weight: 600; font-size: 1.4rem; text-transform: uppercase; color: var(--ink-2); margin-bottom: .8rem; }
+  @media (max-width: 860px) { .mrow { grid-template-columns: 1fr; } .mrow.rev .mr-img { order: 0; } .mr-tx { transform: none !important; } }
+</style>

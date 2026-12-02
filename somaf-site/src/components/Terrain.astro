@@ -1,0 +1,15 @@
+---
+/** Séparateur « profil de terrain » : bord irrégulier en bas d'une section. */
+interface Props { color?: string; variant?: 1 | 2 | 3 | 4; flip?: boolean; top?: boolean }
+const { color = '#fff', variant = 1, flip = false, top = false } = Astro.props;
+const paths = {
+  1: 'M0 120 L0 74 L380 98 L720 40 L1080 70 L1440 18 L1440 120 Z',
+  2: 'M0 120 L0 30 L520 84 L900 62 L1440 96 L1440 120 Z',
+  3: 'M0 120 L0 90 L260 64 L640 96 L1100 22 L1440 58 L1440 120 Z',
+  4: 'M0 120 L0 100 L1440 20 L1440 120 Z',
+};
+---
+<svg class="terrain" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"
+  style={`--terrain:${color};${flip ? 'transform:scaleX(-1);' : ''}${top ? 'top:-1px;bottom:auto;transform:rotate(180deg)' + (flip ? ' scaleX(-1)' : '') + ';' : ''}`}>
+  <path d={paths[variant]} />
+</svg>

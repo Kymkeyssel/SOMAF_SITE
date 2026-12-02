@@ -1,0 +1,165 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SubNav from '../../components/SubNav.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { METIERS, ENGINS, TYPES_ENGINS, TEXTES_METIERS, type Metier } from '../../data/metiers';
+import { PROJETS } from '../../data/projets';
+import { NAV } from '../../data/site';
+import { GAL_METIERS } from '../../data/galeries';
+
+export function getStaticPaths() {
+  return METIERS.map((m) => ({ params: { slug: m.slug }, props: { m } }));
+}
+const { m } = Astro.props as { m: Metier };
+const refs = m.categorie ? PROJETS.filter((p) => p.categorie === m.categorie).slice(0, 3) : [];
+const isParc = m.slug === 'parc-materiel';
+const isBeton = m.slug === 'beton-pret-a-l-emploi' || m.slug === 'centrale-d-enrobes';
+const idx = METIERS.findIndex((x) => x.slug === m.slug);
+const next = METIERS[(idx + 1) % METIERS.length];
+// Photos d’origine de la page métier (ancien site)
+const photos = GAL_METIERS[m.slug] ?? [];
+const img2 = m.image2.includes('unsplash') && photos.length ? photos[0] : m.image2;
+---
+<Base title={m.titre} description={m.intro}>
+  <PageHero title={m.titre} kicker={`Métier ${m.num}`} image={m.image} crumbs={[{ label: 'Métiers', href: '/metiers/' }, { label: m.titre }]} intro={m.intro} />
+  <SubNav items={NAV[1].children!} />
+
+  <section class="section">
+    <div class="wrap mt">
+      <div>
+        <span class="kicker" data-reveal="left">Nos interventions</span>
+        <h2 class="h2" data-reveal="up" style="margin:1rem 0 2.4rem">{m.accroche}</h2>
+        {(TEXTES_METIERS[m.slug] ?? []).length > 0 && <div class="mt-txt">{TEXTES_METIERS[m.slug].map((t) => <p>{t}</p>)}</div>}
+        <div class="pts">
+          {m.points.map((p, i) => (
+            <div class="pt" style={`--o:${[0, 18, 6, 26, 10, 32][i] ?? 0}px`} data-reveal="up">
+              <span>{String(i + 1).padStart(2, '0')}</span><h3>{p.t}</h3><p>{p.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <aside class="mt-side">
+        <div class="mt-img cut-tr cut-lg" data-reveal="curtain-r"><img src={img2} alt="" loading="lazy" data-speed="-0.05" /></div>
+        <div class="mt-cta panel panel-green cut-br" data-reveal="up">
+          <h3 class="h3">Un projet en {m.titre.toLowerCase()} ?</h3>
+          <p>Nos ingénieurs étudient votre demande et vous répondent rapidement.</p>
+          <a href="/contact/" class="btn btn-orange" style="margin-top:1.2rem">{m.cta} <span class="ar">→</span></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {photos.length > 0 && (
+    <section class="section-sm">
+      <div class="wrap">
+        <span class="kicker">En images · {photos.length}</span>
+        <div class="mph">{photos.map((p, k) => <button class:list={['gi', ['cut-tr', '', 'cut-bl', ''][k % 4]]} data-src={p} aria-label="Agrandir la photo"><img src={p} alt="" loading="lazy" /></button>)}</div>
+      </div>
+    </section>
+  )}
+
+  {isParc && (
+    <section class="section bg-paper slant-t">
+      <div class="wrap">
+        <div class="sec-head"><div><span class="kicker">Catalogue</span><h2 class="h2">Le parc matériel</h2></div><p class="lead">Nos engins équipent nos chantiers et sont disponibles à la location, avec ou sans opérateur. Disponibilités et tarifs sur demande.</p></div>
+        <div class="filters" id="ef">
+          {['Tous', 'Terrassement', 'Compactage', 'Transport'].map((c, i) => <button class:list={{ on: i === 0 }} data-f={c}>{c}</button>)}
+        </div>
+        <div class="engins">
+          {ENGINS.map((e, i) => (
+            <figure class:list={['eg', i % 3 === 1 ? 'cut-tr' : 'cut-bl']} data-c={e.cat} style={`margin-top:${[0, 28, 10][i % 3]}px`} data-reveal="up">
+              <img src={e.img} alt={e.t} loading="lazy" />
+              <figcaption><b>{e.t}</b><span>{e.cat}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="types">{TYPES_ENGINS.map((t) => <span>{t}</span>)}</div>
+        <a href="/contact/?objet=location" class="btn btn-dark" style="margin-top:2rem">Demander une location <span class="ar">→</span></a>
+      </div>
+    </section>
+  )}
+
+  {isBeton && (
+    <section class="section-sm bg-night on-dark">
+      <div class="wrap bt">
+        <div><span class="kicker">En chiffres</span><h2 class="h2" style="margin-top:1rem">Pompé à plus de 40 m</h2></div>
+        <div class="bt-st"><div class="stat-n">230<sup>m²</sup></div><p>de dalle coulée en moins de deux heures sur un immeuble d’Etoug-Ebe (Yaoundé).</p></div>
+        <div class="bt-st" style="margin-top:40px"><div class="stat-n">40<sup>m+</sup></div><p>de hauteur de pompage atteinte sur chantier.</p></div>
+      </div>
+    </section>
+  )}
+
+  {refs.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="sec-head"><div><span class="kicker">Références</span><h2 class="h2">Ils nous ont fait confiance</h2></div><a href="/references/" class="link-arrow" style="justify-self:end">Toutes les références <span class="ar">→</span></a></div>
+        <div class="rgrid">{refs.map((p, i) => <ProjectCard p={p} class={['cut-br', 'cut-tl', 'cut-tr'][i]} style={`margin-top:${[0, 40, 16][i]}px;min-height:380px`} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <a href={`/metiers/${next.slug}/`} class="nextm on-dark">
+    <img src={next.image} alt="" loading="lazy" />
+    <div class="wrap"><small>Métier suivant · {next.num}</small><span class="display">{next.titre} →</span></div>
+  </a>
+  <dialog class="lb" id="lb"><img alt="" /><button class="lb-x" aria-label="Fermer">×</button></dialog>
+</Base>
+
+<style>
+  .mt-txt { margin: -1rem 0 2.4rem; max-width: 62ch; } .mt-txt p { margin-bottom: 1rem; color: var(--ink-2); }
+  .mph { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .7rem; margin-top: 1.2rem; }
+  .mph .gi { border: 0; padding: 0; aspect-ratio: 4/3; overflow: hidden; background: var(--paper-2); cursor: zoom-in; }
+  .mph .gi img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out); } .mph .gi:hover img { transform: scale(1.06); }
+  .lb { border: 0; padding: 0; background: transparent; margin: auto; } .lb::backdrop { background: rgba(10,26,16,.92); }
+  .lb img { max-width: 92vw; max-height: 86vh; object-fit: contain; }
+  .lb-x { position: fixed; top: 20px; right: 24px; width: 48px; height: 48px; background: var(--orange); color: #fff; border: 0; font-size: 1.8rem; }
+  @media (max-width: 560px) { .mph { grid-template-columns: repeat(3, 1fr); } }
+  .mt { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .pts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem 2.2rem; }
+  .pt { margin-top: var(--o); border-top: 3px solid var(--green); padding-top: 1rem; }
+  .pt span { font-family: var(--font-d); font-weight: 800; color: var(--orange); }
+  .pt h3 { font-size: 1.45rem; margin: .3rem 0 .4rem; }
+  .pt p { color: var(--muted); }
+  .mt-side { position: sticky; top: 110px; }
+  .mt-img { aspect-ratio: 4/5; } .mt-img img { width: 100%; height: 110%; object-fit: cover; }
+  .mt-cta { margin: -5rem 0 0 -3rem; position: relative; z-index: 2; }
+  .mt-cta p { color: rgba(255,255,255,.8); margin-top: .5rem; }
+  .filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .filters button { border: 2px solid var(--line); background: #fff; padding: .6rem 1.1rem; font-family: var(--font-d); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; transition: all .2s; }
+  .filters button.on, .filters button:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .engins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  .eg { background: #fff; }
+  .eg.hide { display: none; }
+  .eg img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--paper-2); }
+  .eg figcaption { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.2rem; }
+  .eg b { font-family: var(--font-d); font-size: 1.2rem; text-transform: uppercase; }
+  .eg span { font-size: .8rem; font-weight: 600; color: var(--green); }
+  .types { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 3rem; }
+  .types span { padding: .45rem .9rem; background: #fff; border: 1px solid var(--line); font-weight: 500; font-size: .92rem; }
+  .bt { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 3rem; align-items: start; }
+  .bt-st p { color: rgba(255,255,255,.72); margin-top: .8rem; }
+  .rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  .nextm { position: relative; display: block; padding: clamp(4rem, 8vw, 7rem) 0; background: var(--night); color: #fff; overflow: hidden; isolation: isolate; clip-path: polygon(0 0, 100% 10%, 100% 100%, 0 100%); }
+  .nextm img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .3; z-index: -1; transition: transform 1.2s var(--ease-out), opacity .5s; }
+  .nextm:hover img { transform: scale(1.05); opacity: .45; }
+  .nextm small { font-family: var(--font-d); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+  .nextm .display { display: block; font-size: clamp(2.4rem, 6vw, 5rem); margin-top: .6rem; }
+  @media (max-width: 1024px) { .mt, .bt { grid-template-columns: 1fr; } .mt-side { position: static; } .mt-cta { margin: -3rem 0 0 1rem; } .engins, .rgrid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .pts, .engins, .rgrid { grid-template-columns: 1fr; } .pt, .eg, .rgrid > * { margin-top: 0 !important; } }
+</style>
+
+<script>
+  const ef = document.getElementById('ef');
+  ef?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+    ef.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll<HTMLElement>('.eg').forEach((g) => g.classList.toggle('hide', b.dataset.f !== 'Tous' && g.dataset.c !== b.dataset.f));
+  });
+</script>
+
+<script>
+  const lb = document.getElementById('lb') as HTMLDialogElement;
+  document.querySelectorAll<HTMLButtonElement>('.mph .gi').forEach((b) => b.addEventListener('click', () => { lb.querySelector('img')!.src = b.dataset.src!; lb.showModal(); }));
+  lb.addEventListener('click', () => lb.close());
+</script>

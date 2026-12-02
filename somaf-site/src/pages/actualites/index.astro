@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SubNav from '../../components/SubNav.astro';
+import { ACTUS } from '../../data/actualites';
+import { NAV } from '../../data/site';
+import { u } from '../../data/images';
+const types = ['Tous', ...new Set(ACTUS.map((a) => a.type))];
+const [une, ...rest] = ACTUS;
+const fmt = (d?: string) => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+---
+<Base title="Actualités & évènementiels">
+  <PageHero title="Actualités & évènementiels" kicker="SOMAF en plus" image={u('rebarCrew', 2200)} crumbs={[{ label: 'Actualités' }]} />
+  <SubNav items={NAV[4].children!} />
+  <section class="section" style="padding-top:clamp(3rem,6vw,5rem)">
+    <div class="wrap">
+      <a href={`/actualites/${une.slug}/`} class="une">
+        <div class="une-img cut-br cut-lg" data-reveal="curtain"><img src={une.image} alt="" /></div>
+        <div class="une-tx panel cut-tr" data-reveal="up">
+          <span class="ty">À la une · {une.type}</span>
+          <h2 class="h2">{une.titre}</h2>
+          <p class="muted">{une.resume}</p>
+          <span class="link-arrow" style="margin-top:1.4rem">Lire l’article <span class="ar">→</span></span>
+        </div>
+      </a>
+
+      <div class="filters" id="af">{types.map((t, i) => <button class:list={{ on: i === 0 }} data-f={t}>{t}</button>)}</div>
+      <div class="agrid">
+        {rest.map((a, i) => (
+          <a href={`/actualites/${a.slug}/`} class="ac" data-t={a.type} style={`margin-top:${[0, 34, 12][i % 3]}px`} data-reveal="up">
+            <div class:list={['ac-img', ['cut-tr', 'cut-bl', 'cut-br'][i % 3]]}><img src={a.image} alt="" loading="lazy" /></div>
+            <span class="ty">{a.type}{a.date && <> · {fmt(a.date)}</>}</span>
+            <h3>{a.titre}</h3>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .une { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; margin-bottom: clamp(4rem, 7vw, 6rem); }
+  .une-img { grid-column: 1 / 9; grid-row: 1; aspect-ratio: 16/9; }
+  .une-img img { width: 100%; height: 100%; object-fit: cover; }
+  .une-tx { grid-column: 7 / 13; grid-row: 1; position: relative; z-index: 2; margin-top: 30%; }
+  .une-tx h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); margin: .8rem 0 1rem; }
+  .ty { font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .82rem; color: var(--orange); }
+  .filters { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 2.4rem; }
+  .filters button { border: 2px solid var(--line); background: #fff; padding: .55rem 1rem; font-family: var(--font-d); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; transition: all .2s; }
+  .filters button.on, .filters button:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .agrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4rem 1.6rem; align-items: start; }
+  .ac.hide { display: none; }
+  .ac-img { aspect-ratio: 16/10; overflow: hidden; margin-bottom: 1rem; background: var(--paper-2); }
+  .ac-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out); }
+  .ac:hover .ac-img img { transform: scale(1.06); }
+  .ac h3 { font-size: 1.4rem; margin-top: .4rem; transition: color .2s; }
+  .ac:hover h3 { color: var(--green); }
+  @media (max-width: 960px) { .une-img, .une-tx { grid-column: 1 / 13; } .une-tx { grid-row: 2; margin: -3rem 0 0 1.5rem; } .agrid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .agrid { grid-template-columns: 1fr; } .ac { margin-top: 0 !important; } }
+</style>
+<script>
+  const af = document.getElementById('af')!;
+  af.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+    af.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll<HTMLElement>('.ac').forEach((c) => { const show = b.dataset.f === 'Tous' || c.dataset.t === b.dataset.f; c.classList.toggle('hide', !show); if (show) c.classList.add('is-in'); });
+  });
+</script>

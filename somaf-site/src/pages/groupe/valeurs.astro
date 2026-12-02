@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SubNav from '../../components/SubNav.astro';
+import { NAV, CONTENT } from '../../data/site';
+import { u } from '../../data/images';
+const icons = [
+  '<path d="M4 20 L12 4 L20 20 Z"/><path d="M8 14h8"/>',
+  '<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16.3 6.6 19.2l1.3-6-4.5-4 6-.6z"/>',
+  '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+  '<path d="M5 19c9 0 14-6 14-15C10 4 5 9 5 19zM5 19l7-7"/>',
+  '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+  '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c0-3-1.8-5.2-4.5-5.8"/>',
+];
+---
+<Base title="Nos valeurs">
+  <PageHero title="Nos valeurs" kicker="Le Groupe" image={u('rebarCrew', 2200)} crumbs={[{ label: 'Le Groupe', href: '/groupe/' }, { label: 'Nos valeurs' }]} intro={CONTENT.valeursIntro} />
+  <SubNav items={NAV[0].children!} />
+  <section class="section">
+    <div class="wrap vals">
+      {CONTENT.valeurs.map((v, i) => (
+        <article class:list={['val', ['cut-tr', 'cut-bl', 'cut-br', 'cut-tl', 'cut-tr', 'cut-bl'][i], { dark: i === 2 || i === 3 }]} style={`--o:${[0, 50, 16, 70, 10, 44][i]}px`} data-reveal="up">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" set:html={icons[i]} />
+          <span class="vn">{String(i + 1).padStart(2, '0')}</span>
+          <h2 class="h3">{v.t}</h2>
+          <p>{v.d}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="section-sm bg-paper">
+    <div class="wrap env">
+      <div class="env-img img-slant-r" data-reveal="curtain"><img src={u('roadSavanna', 1400)} alt="" loading="lazy" /></div>
+      <div data-reveal="up">
+        <span class="kicker">Développement durable</span>
+        <h2 class="h2" style="margin:1rem 0">Des chantiers respectueux des riverains</h2>
+        <p class="lead">À l’heure où le monde est de plus en plus conscient des effets néfastes des impacts environnementaux, le Groupe SOMAF est particulièrement sensible à la protection et à la préservation de l’environnement. Loin d’un effet de mode, la préoccupation majeure de notre Groupe est de limiter au maximum l’impact néfaste de nos chantiers, aussi bien sur les riverains que sur le milieu environnant.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .vals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem 1.4rem; align-items: start; }
+  .val { position: relative; background: var(--paper); padding: 2.4rem 2rem; margin-top: var(--o); transition: transform .5s var(--ease); }
+  .val:hover { transform: translateY(-6px) rotate(-.4deg); }
+  .val.dark { background: var(--night); color: #fff; }
+  .val svg { width: 46px; height: 46px; stroke: var(--green); }
+  .val.dark svg { stroke: var(--orange); }
+  .vn { position: absolute; top: 1.6rem; right: 1.8rem; font-family: var(--font-d); font-weight: 800; font-size: 1rem; color: var(--muted); }
+  .val h2 { margin: 1.4rem 0 .6rem; }
+  .val p { color: var(--muted); } .val.dark p { color: rgba(255,255,255,.72); }
+  .env { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .env-img { aspect-ratio: 4/3; } .env-img img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 960px) { .vals { grid-template-columns: 1fr 1fr; } .env { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .vals { grid-template-columns: 1fr; } .val { margin-top: 0; } }
+</style>

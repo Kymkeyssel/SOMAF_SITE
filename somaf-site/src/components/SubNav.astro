@@ -1,0 +1,20 @@
+---
+/** Sous-navigation de rubrique (onglets en biais, collants sous le header). */
+interface Props { items: { label: string; href: string }[] }
+const { items } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<nav class="subnav" aria-label="Dans cette rubrique">
+  <div class="wrap"><ul>
+    {items.map((i) => <li><a href={i.href} aria-current={path === i.href ? 'page' : undefined}>{i.label}</a></li>)}
+  </ul></div>
+</nav>
+<style>
+  .subnav { background: #fff; border-bottom: 1px solid var(--line); position: relative; z-index: 4; }
+  .subnav ul { list-style: none; display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; }
+  .subnav a { display: block; padding: 1.15rem 1.2rem; font-family: var(--font-d); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .98rem; color: var(--muted); white-space: nowrap; position: relative; transition: color .2s; }
+  .subnav a::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: -1px; height: 4px; background: var(--orange); transform: scaleX(0) skewX(-35deg); transform-origin: left; transition: transform .35s var(--ease); }
+  .subnav a:hover { color: var(--ink); }
+  .subnav a[aria-current] { color: var(--green); }
+  .subnav a[aria-current]::after, .subnav a:hover::after { transform: scaleX(1) skewX(-35deg); }
+</style>

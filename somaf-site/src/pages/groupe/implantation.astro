@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SubNav from '../../components/SubNav.astro';
+import CameroonMap from '../../components/CameroonMap.astro';
+import { NAV, CONTENT, SITE } from '../../data/site';
+import { S, u } from '../../data/images';
+const sites = [
+  { t: 'Direction générale & base principale', l: 'Nkolfoulou, axe Yaoundé–Soa', d: 'Siège, parc matériel, centrale d’enrobés.', main: true },
+  { t: 'Représentation de Douala', l: 'Logbessou', d: 'Littoral, Sud-Ouest' },
+  { t: 'Représentation de Garoua', l: 'Garoua', d: 'Nord' },
+  { t: 'Représentation de Ngaoundéré', l: 'Ngaoundéré', d: 'Adamaoua' },
+  { t: 'Représentation de Maroua', l: 'Maroua', d: 'Extrême-Nord' },
+];
+---
+<Base title="Implantation">
+  <PageHero title="Implantation" kicker="Le Groupe" image={u('roadAfrica', 2200)} crumbs={[{ label: 'Le Groupe', href: '/groupe/' }, { label: 'Implantation' }]} intro={CONTENT.implantation} />
+  <SubNav items={NAV[0].children!} />
+  <section class="section">
+    <div class="wrap imp">
+      <div class="imp-map" data-reveal="left"><CameroonMap /></div>
+      <div class="imp-list">
+        <span class="kicker" data-reveal="left">Nos sites</span>
+        <h2 class="h2" data-reveal="up" style="margin:1rem 0 2rem">Du siège de Nkolfoulou aux bases régionales</h2>
+        {sites.map((s, i) => (
+          <div class:list={['site', { main: s.main }, s.main ? 'cut-br' : '']} style={`margin-left:${[0, 24, 6, 34, 14][i]}px`} data-reveal="right">
+            <small>{s.l}</small><h3>{s.t}</h3><p>{s.d}</p>
+          </div>
+        ))}
+        <p class="muted" style="margin-top:1rem;font-size:.9rem">Adresses des représentations régionales à confirmer.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section-sm bg-paper">
+    <div class="wrap overlap">
+      <div class="ov-media"><div class="dg-img img-trap" data-reveal="curtain"><img src={S.base} alt="Base principale" loading="lazy" /></div></div>
+      <div class="ov-panel panel cut-tr" data-reveal="up">
+        <span class="kicker">Localiser la Direction générale</span>
+        <h2 class="h3" style="margin:.8rem 0">{SITE.address}</h2>
+        <p class="muted">{SITE.bp}<br/>{SITE.phone}</p>
+        <a href="https://maps.google.com/?q=Nkolfoulou+Yaounde" class="btn btn-green" style="margin-top:1.6rem" target="_blank" rel="noopener">Itinéraire <span class="ar">→</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .imp { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .imp-map { max-width: 500px; }
+  .site { background: var(--paper); padding: 1.2rem 1.4rem; margin-bottom: .8rem; border-left: 4px solid var(--green); }
+  .site.main { background: var(--night); color: #fff; border-color: var(--orange); }
+  .site small { font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); font-size: .8rem; }
+  .site h3 { font-size: 1.35rem; margin: .2rem 0; }
+  .site p { color: var(--muted); font-size: .95rem; } .site.main p { color: rgba(255,255,255,.7); }
+  .dg-img { aspect-ratio: 16/10; } .dg-img img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 960px) { .imp { grid-template-columns: 1fr; } .site { margin-left: 0 !important; } }
+</style>

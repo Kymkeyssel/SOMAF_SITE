@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SubNav from '../../components/SubNav.astro';
+import { NAV, SITE } from '../../data/site';
+import { u } from '../../data/images';
+/* ⚠ Structure indicative : l'organigramme réel est à fournir par le client (page vide sur l'ancien site). */
+const directions = ['Direction technique', 'Direction administrative & financière', 'Direction du matériel', 'Direction commerciale & marchés', 'Qualité, Hygiène, Sécurité, Environnement'];
+---
+<Base title="Organigramme">
+  <PageHero title="Organigramme" kicker="Le Groupe" image={u('structureCrew', 2200)} crumbs={[{ label: 'Le Groupe', href: '/groupe/' }, { label: 'Organigramme' }]} />
+  <SubNav items={NAV[0].children!} />
+  <section class="section">
+    <div class="wrap">
+      <p class="note">Structure indicative, à remplacer par l’organigramme officiel du Groupe.</p>
+      <div class="org">
+        <div class="node top cut-br" data-reveal="up"><small>Administrateur Directeur Général</small><b>{SITE.directorTitle} {SITE.director}</b></div>
+        <svg class="org-l draw" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="500,0 500,40 100,40 100,80" fill="none" stroke="#008A25" stroke-width="2" vector-effect="non-scaling-stroke" />
+          <polyline points="500,40 300,40 300,80" fill="none" stroke="#008A25" stroke-width="2" vector-effect="non-scaling-stroke" />
+          <polyline points="500,40 500,80" fill="none" stroke="#008A25" stroke-width="2" vector-effect="non-scaling-stroke" />
+          <polyline points="500,40 700,40 700,80" fill="none" stroke="#008A25" stroke-width="2" vector-effect="non-scaling-stroke" />
+          <polyline points="500,40 900,40 900,80" fill="none" stroke="#008A25" stroke-width="2" vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="row">
+          {directions.map((d, i) => <div class:list={['node', i % 2 ? 'cut-tr' : 'cut-bl']} data-reveal="up"><small>Direction</small><b>{d}</b><span>Responsable à renseigner</span></div>)}
+        </div>
+        <div class="node site cut-tr" data-reveal="up"><small>Sur le terrain</small><b>Conducteurs de travaux · chefs de chantier · bases régionales</b></div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .note { display: inline-block; background: #FFF3E8; border-left: 4px solid var(--orange); padding: .8rem 1rem; margin-bottom: 3rem; font-weight: 500; }
+  .org { display: grid; justify-items: center; }
+  .node { background: var(--paper); padding: 1.4rem 1.6rem; text-align: center; width: 100%; }
+  .node small { display: block; font-family: var(--font-d); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); font-size: .8rem; }
+  .node b { display: block; font-family: var(--font-d); font-size: 1.3rem; text-transform: uppercase; line-height: 1.15; margin-top: .3rem; }
+  .node span { display: block; color: var(--muted); font-size: .88rem; margin-top: .4rem; }
+  .top { max-width: 420px; background: var(--night); color: #fff; }
+  .org-l { width: 100%; height: 80px; }
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; width: 100%; }
+  .row .node:nth-child(even) { margin-top: 20px; }
+  .site { max-width: 640px; margin-top: 3rem; background: var(--green); color: #fff; }
+  .site small { color: #fff; opacity: .8; }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr 1fr; } .org-l { display: none; } .top { margin-bottom: 2rem; } }
+</style>
